@@ -3,8 +3,7 @@
 # `options-settings.nix`. All default to `null` (omitted from the generated
 # settings.json — see `freeformSettings` in `./settings.nix`) so setting one
 # is opt-in and leaves Claude's own upstream default untouched until a
-# caller overrides it. Exception: `autoCompactThresholdPercent` carries a
-# repo-opinion default (see its comment).
+# caller overrides it.
 # See: https://code.claude.com/docs/en/settings
 { lib, ... }:
 {
@@ -23,39 +22,35 @@
     # curated catalog for discoverability/validation, but is consumed by
     # ./settings.nix into the CLAUDE_AUTOCOMPACT_PCT_OVERRIDE env var
     # rather than emitted as a top-level JSON key (see knownSettingsKeys
-    # in ./settings.nix). Deliberately defaults to a repo opinion (60)
-    # rather than null/upstream — context windows are trending toward 1M
-    # tokens, and Claude's own default (~90%+ of window) leaves too
-    # little headroom for the summarization pass itself at that scale.
+    # in ./settings.nix).
     autoCompactThresholdPercent = lib.mkOption {
       type = lib.types.nullOr lib.types.int;
-      default = 60;
+      default = null;
       example = 60;
       description = ''
-        Percent of the context window used at which auto-compaction
-        fires. Lower = compact sooner with more headroom for the
-        summarization pass; at 60% a 1M-token window still leaves ~600K
-        tokens of working space.
+        Percent of the auto-compact window at which auto-compaction
+        fires. null = omit, so Claude Code uses its `auto` window, tuned
+        per model. A value without `autoCompactWindow` makes the window
+        1M on native-1M models, so the percentage is taken of 1M.
 
         Emitted as the `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` environment
         variable in the `env` block — setting
         `env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` directly overrides this
-        option. `null` = omit entirely (Claude's upstream default,
-        ~90%+). Only applies when `autoCompactEnabled` is not `false`.
+        option. Only applies when `autoCompactEnabled` is not `false`.
       '';
     };
 
-    # Not a settings.json key — Claude Code reads the context-window size
-    # from this environment variable when calculating the auto-compact
-    # threshold. null leaves Claude Code's own default in effect.
+    # Emitted as an env var rather than the `autoCompactWindow` settings
+    # key. null leaves Claude Code's own default in effect.
     autoCompactWindow = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
       example = "500000";
       description = ''
-        Context-window size used by auto-compaction. Emitted as
-        `CLAUDE_CODE_AUTO_COMPACT_WINDOW` in the `env` block. null = unset
-        (Claude Code's own default).
+        Auto-compact window in tokens. Emitted as
+        `CLAUDE_CODE_AUTO_COMPACT_WINDOW` in the `env` block, where it
+        outranks `/autocompact`, `--autocompact` and saved per-model
+        windows. null = unset (Claude Code's own default).
       '';
     };
 
