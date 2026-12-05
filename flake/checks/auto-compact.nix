@@ -28,6 +28,7 @@ in
         jq -e '.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW == "500000"' "$set_json" > /dev/null
         jq -e 'has("autoCompactWindow") | not' "$set_json" > /dev/null
         jq -e '(.env // {}) | has("CLAUDE_CODE_AUTO_COMPACT_WINDOW") | not' "$unset_json" > /dev/null
+        jq -e '(.env // {}) | has("CLAUDE_AUTOCOMPACT_PCT_OVERRIDE") | not' "$unset_json" > /dev/null
         echo ok > $out
       '';
 }
