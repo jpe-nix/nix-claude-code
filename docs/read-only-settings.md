@@ -13,9 +13,11 @@ at `settings.json` instead of merging it into a writable file. Claude Code
   Declare plugins in Nix; session start loads them, and `claude plugin update`
   still works.
 - Keys that only the writable file held are not carried over. Copy that file,
-  then move it aside before the first switch. If it stays, Home Manager stops,
-  unless a backup setting is configured, and then that setting decides what
-  happens to the file.
+  then move it aside before the first switch.
+- If you leave the file in place, a configured backup setting decides what
+  happens to it. Without one, Home Manager stops when the file differs from the
+  render. When the two match byte for byte, it keeps your file, which stays
+  writable.
 
 The link stops Claude Code from saving. It is not a security boundary: a process
 running as you can replace the link until the next switch.

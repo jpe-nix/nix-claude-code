@@ -235,8 +235,9 @@ in
     it into a writable file. Claude Code then cannot save into it: `/model` and
     `/effort` changes last for the current session, and `claude plugin install`
     fails at user scope, so declare settings and plugins in Nix. Copy an
-    existing regular file and move it aside before the first switch: Home
-    Manager stops on it unless a backup setting handles it
+    existing regular file and move it aside before the first switch. Without a
+    backup setting, Home Manager stops on a file that differs from the render
+    and keeps an identical one, which stays writable
   '';
 
   config = lib.mkIf cfg.enable {
