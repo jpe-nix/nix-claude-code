@@ -77,7 +77,7 @@ Supporting settings:
 | `autoMode.classifyAllShell`            | `true` | Suspends any shell allow rule that reaches the file from outside Nix. |
 | `useAutoModeDuringPlan`                | `true` | Plan mode uses the classifier instead of prompting.                   |
 
-`~/.claude/settings.json` is a writable runtime file, so the activation merge
+By default `~/.claude/settings.json` is a writable runtime file, so the activation merge
 in `modules/scripts/merge-json-settings.sh` deletes `permissions.allow`,
 `.ask`, and `.deny` from the existing file before overlaying the Nix render.
 Without that, jq's index-wise array merge would keep every previously-deployed
@@ -149,6 +149,10 @@ and can override individual environment defaults:
   not cosmetic. `programs.claude.settings.hooks` overrides typed entries for
   the same event. Use `programs.claude.hooks.events` to append lists by event;
   contributions from multiple modules are concatenated.
+
+## Read-only `settings.json` (opt-in)
+
+See [read-only-settings.md](read-only-settings.md).
 
 ## Schema validation (opt-in)
 

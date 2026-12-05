@@ -86,6 +86,10 @@
           lib
           ;
       };
+
+      readOnlySettingsChecks = import ./checks/read-only-settings.nix {
+        inherit inputs self pkgs;
+      };
     in
     {
       checks = {
@@ -266,6 +270,7 @@
       // configDirChecks
       // installModeChecks
       // effortLevelChecks
+      // readOnlySettingsChecks
       // marketplaceDeliveryChecks;
     };
 }

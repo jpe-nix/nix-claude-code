@@ -132,12 +132,12 @@ in
               regardless of what the allow list says.
 
               Defaults to `true` here. This module emits no allow rules of
-              its own, so on a clean machine the setting is a no-op — but
-              `~/.claude/settings.json` is a writable runtime file, and a
-              narrow allow rule that reaches it from outside Nix would
+              its own, so on a clean machine the setting is a no-op — but a
+              narrow allow rule in a file Nix does not own (a writable
+              `~/.claude/settings.json`, a repo's local settings) would
               otherwise resolve before the classifier ever runs. Setting
               this keeps "the classifier decides" true regardless of what
-              lands in the file.
+              lands in those files.
 
               Trades latency for coverage: a command an allow rule would
               have approved instantly now waits for a classifier verdict.
@@ -180,15 +180,9 @@ in
       CLAUDE_CONFIG_DIR = cfg.configDirAbs;
     };
 
-    # `~/.claude/settings.json` is written by the activation merge in
-    # `./settings.nix` (`claudeSettingsMerge`), not by `home.file`. The
-    # activation path produces the full settings shape (including
-    # `enabledPlugins`, `extraKnownMarketplaces`, and a correct
-    # `permissions.defaultMode` value) AND yields a real writable file
-    # rather than a symlink — required so Claude Code's runtime mutations
-    # to the file are not blocked. Keeping a `home.file` install here
-    # caused `linkGeneration` to overwrite the merged result with a
-    # symlink to a smaller, inconsistent render (missing
-    # `enabledPlugins`, and `permissions.defaultMode = null`).
+    # `./settings.nix` alone installs `~/.claude/settings.json`: the activation
+    # merge (`claudeSettingsMerge`) writes a real file Claude Code can save
+    # into, or `readOnlySettings.enable` links the render with `home.file`.
+    # Two installers would leave whichever runs last, so add none here.
   };
 }
