@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Update installed plugins after a Nix rebuild moves a marketplace.
-# Consumes the .nix-refresh-needed marker written by verify-cache-integrity.sh;
-# a failed update rewrites it for next-session retry.
+# A plugin whose cache directory no longer exists on disk is reinstalled, and
+# the .nix-refresh-needed marker written by verify-cache-integrity.sh clears
+# only once every enabled plugin's installPath is on disk again; a failed
+# listing, update, or reinstall rewrites it for next-session retry.
 
 set -euo pipefail
 
@@ -29,6 +31,14 @@ mv "$MARKER" "$WORK" 2>/dev/null || exit 0
 # deferring overwrite until it exits" / "deferring the relink until it exits").
 # A peer session's directory therefore cannot be pulled out from under it.
 
+# The marketplace's enabled plugins as `id<TAB>installPath` rows. A purged
+# cache leaves the installPath empty or dangling; a failed listing fails the
+# pipe so the caller re-queues the marketplace rather than dropping the marker.
+enabled_plugin_rows() {
+  claude plugin list --json 2>/dev/null |
+    jq -r --arg mp "$1" '.[]? | select(.enabled and (.id | type == "string" and endswith("@" + $mp))) | [.id, (.installPath // "")] | @tsv'
+}
+
 failures_tmp="$(mktemp "${MARKER}.failures.XXXXXX")"
 # Hand the claim back if we die before consuming it, so the marker is not lost
 # and the next session retries. Both success paths drop $WORK first, so this
@@ -50,12 +60,29 @@ while IFS='=' read -r key value; do
   # dir beside the old one, so sessions still using the old one keep it.
   log_info "Updating plugins from: $mp"
   failed=false
-  # A failed listing re-queues too, rather than dropping the marker.
-  if ids=$(claude plugin list --json 2>/dev/null |
-    jq -r --arg mp "$mp" '.[]? | select(.enabled and (.id | type == "string" and endswith("@" + $mp))) | .id'); then
-    for plugin_id in $ids; do
-      claude plugin update "$plugin_id" >/dev/null 2>&1 || failed=true
-    done
+  if rows=$(enabled_plugin_rows "$mp"); then
+    # A purged cache leaves an installPath that no longer exists, and a bare
+    # `plugin update` is a no-op in that case — reinstall the plugin instead.
+    while IFS=$'\t' read -r plugin_id install_path; do
+      [[ -n $plugin_id ]] || continue
+      if [[ -z $install_path || ! -e $install_path ]]; then
+        claude plugin install "$plugin_id" >/dev/null 2>&1 || failed=true
+      else
+        claude plugin update "$plugin_id" >/dev/null 2>&1 || failed=true
+      fi
+    done <<<"$rows"
+    # Re-read the listing: a failed or no-op reinstall can still leave the
+    # cache missing, so re-queue the marketplace instead of clearing the
+    # marker until every installPath is on disk again.
+    if restated=$(enabled_plugin_rows "$mp"); then
+      while IFS=$'\t' read -r plugin_id install_path; do
+        [[ -n $plugin_id ]] || continue
+        [[ -n $install_path && -e $install_path ]] || failed=true
+      done <<<"$restated"
+    else
+      # A failed re-listing re-queues too, rather than clearing blindly.
+      failed=true
+    fi
   else
     failed=true
   fi
