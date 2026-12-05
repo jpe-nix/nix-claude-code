@@ -232,11 +232,11 @@ in
 {
   options.programs.claude.readOnlySettings.enable = lib.mkEnableOption ''
     a read-only settings.json: Home Manager links the render instead of merging
-    it into a writable file. Claude Code then keeps `/model`, `/effort` and
-    `/config` changes for the current session only, and `claude plugin install`
-    fails at user scope, so declare settings and plugins in Nix. An existing
-    regular file is handled by Home Manager's backup settings; copy anything you
-    want to keep first
+    it into a writable file. Claude Code then cannot save into it: `/model` and
+    `/effort` changes last for the current session, and `claude plugin install`
+    fails at user scope, so declare settings and plugins in Nix. Copy an
+    existing regular file and move it aside before the first switch: Home
+    Manager stops on it unless a backup setting handles it
   '';
 
   config = lib.mkIf cfg.enable {
