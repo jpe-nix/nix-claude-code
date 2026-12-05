@@ -28,13 +28,12 @@
 These ship with a non-`null` default because the upstream default is
 either surprising or actively unhelpful:
 
-| Option                                                 | Default | Why it's set                                                                        |
-| ------------------------------------------------------ | ------- | ----------------------------------------------------------------------------------- |
-| `programs.claude.settings.askUserQuestionTimeout`      | `"5m"`  | Real runtime default is `"never"` despite the docs — blocks a session indefinitely. |
-| `programs.claude.settings.useAutoModeDuringPlan`       | `true`  | Runs plan mode through the cheaper/faster auto-mode classifier, not its own gating. |
-| `programs.claude.settings.switchModelsOnFlag`          | `true`  | Switches models automatically after a safety flag instead of pausing to ask.        |
-| `programs.claude.settings.dialogExpiry`                | `"5m"`  | Pins the dialogs forwarded to Remote Control/SDK hosts at the five-minute cap.      |
-| `programs.claude.settings.autoCompactThresholdPercent` | `60`    | Compact well before the hard limit — see below for the full rationale and override. |
+| Option                                            | Default | Why it's set                                                                        |
+| ------------------------------------------------- | ------- | ----------------------------------------------------------------------------------- |
+| `programs.claude.settings.askUserQuestionTimeout` | `"5m"`  | Real runtime default is `"never"` despite the docs — blocks a session indefinitely. |
+| `programs.claude.settings.useAutoModeDuringPlan`  | `true`  | Runs plan mode through the cheaper/faster auto-mode classifier, not its own gating. |
+| `programs.claude.settings.switchModelsOnFlag`     | `true`  | Switches models automatically after a safety flag instead of pausing to ask.        |
+| `programs.claude.settings.dialogExpiry`           | `"5m"`  | Pins the dialogs forwarded to Remote Control/SDK hosts at the five-minute cap.      |
 
 `programs.claude.settings.advisorModel` is opt-in: its default `null` omits the
 setting and disables the advisor. Set it to `"fable"`, `"opus"`, `"sonnet"`,
@@ -48,15 +47,6 @@ main session's model, are off). `modules/settings.nix` renders the three env
 vars and `modules/settings-assertions.nix` rejects a rendered Fable value
 unless you set those options yourself; `env.CLAUDE_CODE_SUBAGENT_MODEL`
 overrides the env var per key (e.g. to a local router model).
-
-`autoCompactThresholdPercent` isn't a real settings.json key — Claude Code has
-none for this (context windows are trending toward 1M tokens, and Claude's own
-default of ~90%+ used leaves too little headroom for the summarization pass
-itself at that scale). It's emitted as the `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`
-env var instead (see "Builder-merged defaults" below). Set it to `null` to
-omit and fall back to Claude's own default, or set
-`programs.claude.settings.env.CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` directly to
-override just the env var.
 
 `programs.claude.autoUpdatesChannel` (`"latest"`, in
 `modules/options-runtime.nix`) is also non-default-upstream but predates this
@@ -87,7 +77,7 @@ Supporting settings:
 | `autoMode.classifyAllShell`            | `true` | Suspends any shell allow rule that reaches the file from outside Nix. |
 | `useAutoModeDuringPlan`                | `true` | Plan mode uses the classifier instead of prompting.                   |
 
-`~/.claude/settings.json` is a writable runtime file, so the activation merge
+By default `~/.claude/settings.json` is a writable runtime file, so the activation merge
 in `modules/scripts/merge-json-settings.sh` deletes `permissions.allow`,
 `.ask`, and `.deny` from the existing file before overlaying the Nix render.
 Without that, jq's index-wise array merge would keep every previously-deployed
@@ -117,18 +107,20 @@ Human-wait dialogs are capped at five minutes — see [Never wait for a human](n
 Declared in `modules/options-settings.nix`, all default to `null` — meaning
 "omit the key, use Claude's own upstream default" — until you set one:
 
-| Option                       | Type                  | Upstream default when unset  |
-| ---------------------------- | --------------------- | ---------------------------- |
-| `autoCompactEnabled`         | bool                  | `true`                       |
-| `outputStyle`                | str                   | unset                        |
-| `includeCoAuthoredBy`        | bool                  | `true`                       |
-| `enableAllProjectMcpServers` | bool                  | `false`                      |
-| `editorMode`                 | `"normal"` \| `"vim"` | `"normal"`                   |
-| `includeGitInstructions`     | bool                  | `true`                       |
-| `fileCheckpointingEnabled`   | bool                  | `true`                       |
-| `plansDirectory`             | str                   | `~/.claude/plans`            |
-| `language`                   | str                   | unset (follows conversation) |
-| `fallbackModel`              | list of str           | unset (no fallback)          |
+| Option                        | Type                  | Upstream default when unset  |
+| ----------------------------- | --------------------- | ---------------------------- |
+| `autoCompactEnabled`          | bool                  | `true`                       |
+| `autoCompactThresholdPercent` | int (1-100)           | unset (`auto` window)        |
+| `autoCompactWindow`           | str                   | unset (`auto` window)        |
+| `outputStyle`                 | str                   | unset                        |
+| `includeCoAuthoredBy`         | bool                  | `true`                       |
+| `enableAllProjectMcpServers`  | bool                  | `false`                      |
+| `editorMode`                  | `"normal"` \| `"vim"` | `"normal"`                   |
+| `includeGitInstructions`      | bool                  | `true`                       |
+| `fileCheckpointingEnabled`    | bool                  | `true`                       |
+| `plansDirectory`              | str                   | `~/.claude/plans`            |
+| `language`                    | str                   | unset (follows conversation) |
+| `fallbackModel`               | list of str           | unset (no fallback)          |
 
 `outputStyle` can also be set via top-level `programs.claude.outputStyle` (e.g. `"concise"`), matching `programs.claude.model`.
 
@@ -141,12 +133,12 @@ and can override individual environment defaults:
   `/tmp/`, concatenated with `programs.claude.settings.additionalDirectories`
   (deduplicated).
 - **`env`** always includes `MCP_TIMEOUT`, `MCP_TOOL_TIMEOUT`,
-  `ENABLE_TOOL_SEARCH`, `BASH_DEFAULT_TIMEOUT_MS` (`60000`),
-  `BASH_MAX_TIMEOUT_MS` (`300000`), and
-  `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` (derived from
-  `autoCompactThresholdPercent` above), merged _under_
+  `ENABLE_TOOL_SEARCH`, `BASH_DEFAULT_TIMEOUT_MS` (`60000`), and
+  `BASH_MAX_TIMEOUT_MS` (`300000`), merged _under_
   `programs.claude.settings.env` — set any of these keys yourself to override
-  just that one.
+  just that one. Setting `autoCompactThresholdPercent` or `autoCompactWindow`
+  adds `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` or `CLAUDE_CODE_AUTO_COMPACT_WINDOW`
+  the same way.
 - **`hooks`** registers each configured `programs.claude.hooks.<event>`
   (`preToolUse`, `sessionStart`, etc. — see `modules/options-events.nix`)
   under its Claude Code event name (`PreToolUse`, `SessionStart`, ...),
@@ -157,6 +149,10 @@ and can override individual environment defaults:
   not cosmetic. `programs.claude.settings.hooks` overrides typed entries for
   the same event. Use `programs.claude.hooks.events` to append lists by event;
   contributions from multiple modules are concatenated.
+
+## Read-only `settings.json` (opt-in)
+
+See [read-only-settings.md](read-only-settings.md).
 
 ## Schema validation (opt-in)
 
