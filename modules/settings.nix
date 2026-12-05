@@ -1,8 +1,9 @@
-# Claude Code Settings (activation-time merge)
+# Claude Code Settings
 #
 # Manages settings.json (under `programs.claude.configDir`, `~/.claude` by
-# default) via activation-time merge (not home.file symlinks). Merges plugin
-# marketplaces, permissions, hooks, etc.
+# default). It renders plugin marketplaces, permissions, hooks, etc., then
+# merges the render into a writable file at activation, or links it read-only
+# with `readOnlySettings.enable`.
 # The ~/.claude.json and known_marketplaces.json overlays live in
 # `claude-json.nix`.
 #
@@ -229,23 +230,40 @@ let
       '';
 in
 {
+  options.programs.claude.readOnlySettings.enable = lib.mkEnableOption ''
+    a read-only settings.json: Home Manager links the render instead of merging
+    it into a writable file. Claude Code then cannot save into it: `/model` and
+    `/effort` changes last for the current session, and `claude plugin install`
+    fails at user scope, so declare settings and plugins in Nix. Copy an
+    existing regular file and move it aside before the first switch: Home
+    Manager stops on it unless a backup setting handles it
+  '';
+
   config = lib.mkIf cfg.enable {
-    home.activation = {
-      claudeSettingsMerge = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        $DRY_RUN_CMD ${mergeJsonSettings}/bin/merge-json-settings \
-          "${settingsJson}" \
-          "${cfg.configDirAbs}/settings.json"
-      '';
-    }
-    // lib.optionalAttrs cfg.validateSettings.enable {
-      # Warn-only schema check; runs after the merge above so it validates
-      # the actual deployed file, not just the Nix-generated overlay.
-      validateClaudeSettings = lib.hm.dag.entryAfter [ "claudeSettingsMerge" ] ''
-        $DRY_RUN_CMD ${validateSettings}/bin/validate-claude-settings \
-          "${cfg.configDirAbs}/settings.json" \
-          "${cfg.settings.schemaUrl}"
-      '';
+    home.file."${cfg.configDir}/settings.json" = lib.mkIf cfg.readOnlySettings.enable {
+      source = settingsJson;
     };
+
+    home.activation =
+      lib.optionalAttrs (!cfg.readOnlySettings.enable) {
+        claudeSettingsMerge = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          $DRY_RUN_CMD ${mergeJsonSettings}/bin/merge-json-settings \
+            "${settingsJson}" \
+            "${cfg.configDirAbs}/settings.json"
+        '';
+      }
+      // lib.optionalAttrs cfg.validateSettings.enable {
+        # Warn-only schema check; runs once the file is in place so it validates
+        # the actual deployed file, not just the Nix-generated render.
+        validateClaudeSettings =
+          lib.hm.dag.entryAfter
+            [ (if cfg.readOnlySettings.enable then "linkGeneration" else "claudeSettingsMerge") ]
+            ''
+              $DRY_RUN_CMD ${validateSettings}/bin/validate-claude-settings \
+                "${cfg.configDirAbs}/settings.json" \
+                "${cfg.settings.schemaUrl}"
+            '';
+      };
 
     # Validate configuration before generating settings.json
     assertions = settingsAssertions;
