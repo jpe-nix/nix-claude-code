@@ -8,6 +8,8 @@
 # A stub `claude` on PATH keeps the check hermetic: it logs every call, answers
 # `plugin list --json` with $PLUGIN_LIST_JSON, and fails `plugin update` when
 # $FAIL_UPDATE is set; `plugin list` fails when $FAIL_LIST is set.
+# `plugin install` recreates the plugin's listed installPath, unless
+# $NO_INSTALL is set — standing in for a reinstall that did not restore it.
 
 set -euo pipefail
 
@@ -22,14 +24,24 @@ cat >"$fakebin/claude" <<EOF
 echo "called \$*" >>"\${CLAUDE_CALL_LOG}"
 [ "\$1 \$2" = "plugin list" ] && { [ -n "\${FAIL_LIST:-}" ] && exit 1; printf '%s' "\${PLUGIN_LIST_JSON}"; }
 [ "\$1 \$2" = "plugin update" ] && [ -n "\${FAIL_UPDATE:-}" ] && exit 1
+[ "\$1 \$2" = "plugin install" ] && {
+  if [ -z "\${NO_INSTALL:-}" ]; then
+    ip="\$(printf '%s' "\${PLUGIN_LIST_JSON}" | jq -r --arg id "\$3" '.[] | select(.id == \$id) | .installPath // empty')"
+    [ -n "\$ip" ] && mkdir -p "\$ip"
+  fi
+}
 exit 0
 EOF
 chmod +x "$fakebin/claude"
 
-export PLUGIN_LIST_JSON='[{"id":"p@testmp","enabled":true},{"id":"off@testmp","enabled":false},{"id":"q@other","enabled":true}]'
-
 marker_path() {
   echo "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/cache/.nix-refresh-needed"
+}
+
+# The enabled plugin's cache directory, recorded as its installPath in the
+# listing. Under the same cache tree as the marker, like a real install.
+plugin_install_path() {
+  echo "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/cache/testmp/p/1.0.0"
 }
 
 setup_case() {
@@ -40,6 +52,16 @@ setup_case() {
   CLAUDE_CALL_LOG="$HOME/claude-calls.log"
   export CLAUDE_CALL_LOG
   : >"$CLAUDE_CALL_LOG"
+  # The installPath exists on disk, so the hook takes the update path. The
+  # missing-cache regression cases remove it after setup.
+  ip="$(plugin_install_path)"
+  mkdir -p "$ip"
+  PLUGIN_LIST_JSON="$(jq -cn --arg ip "$ip" '[
+    {id:"p@testmp",enabled:true,installPath:$ip},
+    {id:"off@testmp",enabled:false,installPath:$ip},
+    {id:"q@other",enabled:true,installPath:$ip}
+  ]')"
+  export PLUGIN_LIST_JSON
 }
 
 fail() {
@@ -98,7 +120,28 @@ wait "$p2" || fail "concurrent run 2 exited non-zero"
 n=$(grep -c "plugin update p@testmp" "$CLAUDE_CALL_LOG" || true)
 [[ $n -eq 1 ]] || fail "plugins updated $n times concurrently — marker not claimed atomically"
 
-# --- Case 6: no claim or temp file is left behind ----------------------------
+# --- Case 6: installPath missing on disk -> reinstall restores the cache -----
+setup_case
+rm -rf "$(plugin_install_path)"
+bash "$HOOK" || fail "hook exited non-zero on a missing installPath"
+grep -q "called plugin install p@testmp" "$CLAUDE_CALL_LOG" ||
+  fail "missing installPath was not reinstalled"
+grep -q "plugin update p@testmp" "$CLAUDE_CALL_LOG" &&
+  fail "missing installPath took the update path instead of reinstall"
+[[ -d "$(plugin_install_path)" ]] || fail "reinstall did not recreate the cache directory"
+[[ -f "$(marker_path)" ]] && fail "marker left behind after the reinstall restored the cache"
+
+# --- Case 7: installPath still missing after reinstall -> marker re-queued ---
+setup_case
+rm -rf "$(plugin_install_path)"
+NO_INSTALL=1 bash "$HOOK" || fail "hook exited non-zero when reinstall left the cache missing"
+grep -q "called plugin install p@testmp" "$CLAUDE_CALL_LOG" ||
+  fail "missing installPath was not reinstalled"
+[[ -e "$(plugin_install_path)" ]] && fail "NO_INSTALL stub unexpectedly recreated the cache"
+grep -qx "marketplace=testmp" "$(marker_path)" ||
+  fail "installPath still missing after reinstall was not re-queued"
+
+# --- Case 8: no claim or temp file is left behind ----------------------------
 leftovers=$(find "$(dirname "$(marker_path)")" -name '*.claimed.*' -o -name '*.failures.*' | wc -l | tr -d ' ')
 [[ ${leftovers:-0} -eq 0 ]] || fail "hook left $leftovers claim/temp file(s) behind"
 
