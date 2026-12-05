@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with a permanent pre-1.0 cadence — see `release-please-config.json`.
 
+## [2.14.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.13.0...v2.14.0) (2026-12-05)
+
+
+### Features
+
+* **agent:** zcode run j-22198bd159ae2119 ([374d4b7](https://github.com/jpe-nix/nix-claude-code/commit/374d4b73879aa055a0d29b448481ecb9a899951d))
+* **permissions:** allow all tools on vikunja and youtrack MCP servers ([#482](https://github.com/jpe-nix/nix-claude-code/issues/482)) ([374d4b7](https://github.com/jpe-nix/nix-claude-code/commit/374d4b73879aa055a0d29b448481ecb9a899951d))
+* **settings:** add an opt-in read-only settings.json ([#491](https://github.com/jpe-nix/nix-claude-code/issues/491)) ([e8a461c](https://github.com/jpe-nix/nix-claude-code/commit/e8a461c57359b9f4bb5be1fd60572b4d6642b097))
+
+
+### Bug Fixes
+
+* **settings:** leave auto-compaction at the upstream default ([#488](https://github.com/jpe-nix/nix-claude-code/issues/488)) ([fd04e5a](https://github.com/jpe-nix/nix-claude-code/commit/fd04e5a84444672a108b17ac0d56b1e614b040fe))
+
 ## [2.13.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.12.0...v2.13.0) (2026-12-05)
 
 
