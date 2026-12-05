@@ -29,6 +29,13 @@ mv "$MARKER" "$WORK" 2>/dev/null || exit 0
 # deferring overwrite until it exits" / "deferring the relink until it exits").
 # A peer session's directory therefore cannot be pulled out from under it.
 
+# TSV rows of `<id>\t<installPath>` for the marketplace's enabled plugins;
+# installPath is empty when installed_plugins.json records none.
+enabled_plugins_tsv() {
+  claude plugin list --json 2>/dev/null |
+    jq -r --arg mp "$1" '.[]? | select(.enabled and (.id | type == "string" and endswith("@" + $mp))) | [.id, (.installPath // "")] | @tsv'
+}
+
 failures_tmp="$(mktemp "${MARKER}.failures.XXXXXX")"
 # Hand the claim back if we die before consuming it, so the marker is not lost
 # and the next session retries. Both success paths drop $WORK first, so this
@@ -51,11 +58,32 @@ while IFS='=' read -r key value; do
   log_info "Updating plugins from: $mp"
   failed=false
   # A failed listing re-queues too, rather than dropping the marker.
-  if ids=$(claude plugin list --json 2>/dev/null |
-    jq -r --arg mp "$mp" '.[]? | select(.enabled and (.id | type == "string" and endswith("@" + $mp))) | .id'); then
-    for plugin_id in $ids; do
-      claude plugin update "$plugin_id" >/dev/null 2>&1 || failed=true
-    done
+  if listing=$(enabled_plugins_tsv "$mp"); then
+    while IFS=$'\t' read -r plugin_id install_path; do
+      [[ -n $plugin_id ]] || continue
+      # An empty or nonexistent installPath means the cache directory was
+      # purged; `plugin update` exits 0 as a no-op there, so reinstall.
+      if [[ -z $install_path || ! -e $install_path ]]; then
+        claude plugin install "$plugin_id" >/dev/null 2>&1 || failed=true
+      else
+        claude plugin update "$plugin_id" >/dev/null 2>&1 || failed=true
+      fi
+    done <<<"$listing"
+    # install/update can exit 0 without restoring a purged cache directory,
+    # so re-read the listing and keep the marketplace queued until every
+    # enabled plugin's installPath exists again. A failed re-read re-queues.
+    if recheck=$(enabled_plugins_tsv "$mp"); then
+      while IFS=$'\t' read -r plugin_id install_path; do
+        [[ -n $plugin_id ]] || continue
+        if [[ -z $install_path || ! -e $install_path ]]; then
+          log_info "Cache still missing: $plugin_id (will retry next session)"
+          failed=true
+          break
+        fi
+      done <<<"$recheck"
+    else
+      failed=true
+    fi
   else
     failed=true
   fi
