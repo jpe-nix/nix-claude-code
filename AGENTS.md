@@ -15,7 +15,7 @@ permissions as composable home-manager modules. Reproducible on macOS and Linux.
 3. **Worktrees required**: Start a worktree with `git town hack` before any work.
 4. **No direct main commits**: Always use feature branches. Open a ready PR, never a draft, and enable
    auto-merge on a low-risk PR
-   ([PR rules](https://github.com/dryvist/ai-llm-prompts/blob/develop/agentsmd/projects-brief.md)).
+   ([PR rules](https://github.com/jpe-ai-agents/ai-llm-prompts/blob/develop/agentsmd/projects-brief.md)).
 5. **Anthropic spec compliance**: Plugin and marketplace formats follow the
    [official spec](https://code.claude.com/docs/en/plugins-reference) verbatim;
    no proprietary extensions.
@@ -106,7 +106,7 @@ inputs.nix-claude-code.inputs.home-manager.follows = "home-manager";
 - MCP server _implementations_ and runtimes — those live in nix-ai
 - Non-Claude AI tools (Gemini, Copilot, Codex) — those live in nix-ai
 - Permission rule sources — defined in `data/permissions/*`; shared instructions live in the
-  `dryvist/ai-llm-prompts` catalog.
+  `jpe-ai-agents/ai-llm-prompts` catalog.
 
 ### nix-ai vs nix-claude-code boundary
 
@@ -114,11 +114,11 @@ inputs.nix-claude-code.inputs.home-manager.follows = "home-manager";
 the `settings.json` renderer, permission data (`data/permissions/*`), and the
 marketplace catalog (the "what the config looks like"). `nix-ai` = discovery,
 consumption, MCP, plugin tiers, MLX, and the glue that feeds
-shared instruction content from `dryvist/ai-llm-prompts` through this repo's options (the "what content
+shared instruction content from `jpe-ai-agents/ai-llm-prompts` through this repo's options (the "what content
 flows and how"). Tiered rule delivery — top-level `agentsmd/rules/*.md` delivered,
 `on-demand/` not — is a property of nix-ai's discovery (`discoverMarkdownFiles`),
 using this repo's `rules` option verbatim. Mirror in
-[nix-ai `CLAUDE.md`](https://github.com/dryvist/nix-ai/blob/main/CLAUDE.md).
+[nix-ai `CLAUDE.md`](https://github.com/jpe-nix/nix-ai/blob/main/CLAUDE.md).
 
 ### Test ownership follows the same boundary
 
@@ -159,7 +159,7 @@ Where a package belongs across the nix repos is documented in
   `MD024` strict-by-default everywhere actually linted — never
   disabled across the board.
 - **Pre-commit / formatters / zizmor:** centralized via the
-  [`nix-devenv`](https://github.com/dryvist/nix-devenv) flake module
+  [`nix-devenv`](https://github.com/jpe-nix/nix-devenv) flake module
   `flakeModules.dev-hygiene`, imported in `flake.nix`. No
   `.pre-commit-config.yaml` in this repo — the module declares treefmt,
   pre-commit hooks (including `gitleaks` and the Nix toolchain
@@ -176,10 +176,10 @@ around stale tooling. Pre-commit hook definitions belong in `nix-devenv`
 
 ## Related Repos
 
-- [dryvist/nix-ai](https://github.com/dryvist/nix-ai) — multi-tool AI workspace that consumes this flake
+- [jpe-nix/nix-ai](https://github.com/jpe-nix/nix-ai) — multi-tool AI workspace that consumes this flake
 - [dryvist/nix-home](https://github.com/dryvist/nix-home) — user dev environment in Nix
-- [dryvist/nix-devenv](https://github.com/dryvist/nix-devenv) — reusable dev shells
-- [dryvist/ai-llm-prompts](https://github.com/dryvist/ai-llm-prompts) — shared agent instructions
+- [jpe-nix/nix-devenv](https://github.com/jpe-nix/nix-devenv) — reusable dev shells
+- [jpe-ai-agents/ai-llm-prompts](https://github.com/jpe-ai-agents/ai-llm-prompts) — shared agent instructions
   and prompts
-- [dryvist/claude-code-plugins](https://github.com/dryvist/claude-code-plugins) —
+- [JacobPEvans-ai/claude-code-plugins](https://github.com/JacobPEvans-ai/claude-code-plugins) —
   custom marketplace consumed via the `jacobpevans-cc-plugins` input
