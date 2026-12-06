@@ -8,9 +8,9 @@
   ...
 }:
 let
-  mkActivation =
+  mkHomeConfiguration =
     extraModule:
-    (inputs.home-manager.lib.homeManagerConfiguration {
+    inputs.home-manager.lib.homeManagerConfiguration {
       inherit pkgs;
       modules = [
         self.homeModules.default
@@ -23,7 +23,9 @@ let
         }
         extraModule
       ];
-    }).activationPackage;
+    };
+
+  mkActivation = extraModule: (mkHomeConfiguration extraModule).activationPackage;
 
   mkStatuslineCheck =
     theme:
@@ -116,6 +118,29 @@ let
     };
   };
 
+  remoteControlServiceConfig = mkHomeConfiguration {
+    programs.claude = {
+      enable = true;
+      package = pkgs.hello;
+      remoteControl.service = {
+        enable = true;
+        workingDirectory = "/example/work";
+        name = "check-service";
+      };
+    };
+  };
+
+  remoteControlServiceAgent =
+    remoteControlServiceConfig.config.launchd.agents.claude-remote-control.config;
+  remoteControlServiceProgram = builtins.elemAt remoteControlServiceAgent.ProgramArguments 2;
+
+  remoteControlServiceDisabledConfig = mkHomeConfiguration {
+    programs.claude = {
+      enable = true;
+      package = null;
+    };
+  };
+
   # A Fable env value must fail evaluation via the settings-assertions.nix
   # subagent policy. tryEval rather than reading `config.assertions`:
   # home-manager enforces them during evaluation, so the value throws
@@ -164,6 +189,26 @@ let
 in
 {
   programs-claude-eval = programsClaudeEval;
+
+  remote-control-service =
+    assert lib.assertMsg (
+      remoteControlServiceConfig.config.launchd.agents ? claude-remote-control
+    ) "enabled Remote Control service did not define its launchd agent";
+    assert lib.assertMsg (
+      remoteControlServiceAgent.WorkingDirectory == "/example/work"
+    ) "Remote Control launchd agent has the wrong WorkingDirectory";
+    assert lib.assertMsg (
+      lib.hasInfix "remote-control" remoteControlServiceProgram
+      && lib.hasInfix "--name" remoteControlServiceProgram
+      && lib.hasInfix "check-service" remoteControlServiceProgram
+    ) "Remote Control launchd agent is missing its command or name argument";
+    assert lib.assertMsg (
+      !(remoteControlServiceAgent.EnvironmentVariables ? ANTHROPIC_BASE_URL)
+    ) "Remote Control launchd agent must not set ANTHROPIC_BASE_URL";
+    assert lib.assertMsg (
+      !(remoteControlServiceDisabledConfig.config.launchd.agents ? claude-remote-control)
+    ) "disabled Remote Control service unexpectedly defined its launchd agent";
+    pkgs.runCommand "remote-control-service-check" { } "echo ok > $out";
 
   statusline-powerline = mkStatuslineCheck "powerline";
   statusline-ccstatusline = mkStatuslineCheck "ccstatusline";
