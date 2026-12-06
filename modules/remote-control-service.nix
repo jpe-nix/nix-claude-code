@@ -1,7 +1,13 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.programs.claude;
   serviceCfg = cfg.remoteControl.service;
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
 
   serviceArgs = [
     "remote-control"
@@ -65,9 +71,13 @@ in
           assertion = !serviceCfg.enable || cfg.package != null;
           message = "programs.claude.package must be non-null when programs.claude.remoteControl.service is enabled.";
         }
+        {
+          assertion = !serviceCfg.enable || isDarwin;
+          message = "programs.claude.remoteControl.service is only supported on macOS (it defines a launchd agent).";
+        }
       ];
     }
-    (lib.mkIf (cfg.enable && serviceCfg.enable) {
+    (lib.mkIf (cfg.enable && serviceCfg.enable && isDarwin) {
       home.file."Library/Logs/claude-remote-control/.keep".text = "";
 
       launchd.agents.claude-remote-control = {
