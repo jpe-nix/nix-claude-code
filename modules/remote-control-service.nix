@@ -72,10 +72,6 @@ in
           message = "programs.claude.remoteControl.service.workingDirectory must be a non-empty absolute path when the service is enabled.";
         }
         {
-          assertion = !serviceCfg.enable || cfg.package != null;
-          message = "programs.claude.package must be non-null when programs.claude.remoteControl.service is enabled.";
-        }
-        {
           assertion = !serviceCfg.enable || isDarwin;
           message = "programs.claude.remoteControl.service is only supported on macOS (it defines a launchd agent).";
         }
@@ -91,9 +87,7 @@ in
           ProgramArguments = [
             "/bin/sh"
             "-c"
-            "/bin/wait4path /nix/store && exec ${
-              lib.escapeShellArgs ([ (lib.getExe cfg.package) ] ++ serviceArgs)
-            }"
+            "/bin/wait4path /nix/store && exec ${lib.escapeShellArgs ([ cfg.binaryPath ] ++ serviceArgs)}"
           ];
           WorkingDirectory = serviceCfg.workingDirectory;
           RunAtLoad = true;
