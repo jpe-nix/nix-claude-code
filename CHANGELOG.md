@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with a permanent pre-1.0 cadence — see `release-please-config.json`.
 
+## [2.15.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.14.0...v2.15.0) (2026-12-06)
+
+
+### Features
+
+* add Claude Remote Control launchd service ([#494](https://github.com/jpe-nix/nix-claude-code/issues/494)) ([42bed75](https://github.com/jpe-nix/nix-claude-code/commit/42bed7595e72f7edf4af810a8e15c65682f66715))
+
 ## [2.14.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.13.0...v2.14.0) (2026-12-05)
 
 
