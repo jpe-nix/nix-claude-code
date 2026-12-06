@@ -8,22 +8,9 @@
   ...
 }:
 let
-  mkActivation =
-    extraModule:
-    (inputs.home-manager.lib.homeManagerConfiguration {
-      inherit pkgs;
-      modules = [
-        self.homeModules.default
-        {
-          home = {
-            username = "ci-tester";
-            homeDirectory = "/tmp/ci-tester-home";
-            stateVersion = "25.11";
-          };
-        }
-        extraModule
-      ];
-    }).activationPackage;
+  mkHomeConfiguration = import ./home-configuration.nix { inherit inputs self pkgs; };
+
+  mkActivation = extraModule: (mkHomeConfiguration extraModule).activationPackage;
 
   mkStatuslineCheck =
     theme:
@@ -338,3 +325,4 @@ in
 }
 // (import ./hook-events.nix { inherit pkgs mkActivation; })
 // (import ./auto-compact.nix { inherit pkgs mkActivation; })
+// (import ./remote-control-service.nix { inherit pkgs lib mkHomeConfiguration; })

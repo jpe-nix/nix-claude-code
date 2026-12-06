@@ -46,6 +46,7 @@ in
     mcp = wrap ../modules/mcp.nix;
     install = wrap ../modules/install.nix;
     latest = wrap ../modules/latest.nix;
+    remote-control-service = wrap ../modules/remote-control-service.nix;
     components = wrap ../modules/components.nix;
     registry = wrap ../modules/registry.nix;
     orphan-cleanup = wrap ../modules/orphan-cleanup.nix;
