@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with a permanent pre-1.0 cadence — see `release-please-config.json`.
 
+## [2.16.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.15.0...v2.16.0) (2026-12-06)
+
+
+### Bug Fixes
+
+* run the Remote Control service from binaryPath ([#497](https://github.com/jpe-nix/nix-claude-code/issues/497)) ([0ddd107](https://github.com/jpe-nix/nix-claude-code/commit/0ddd107f2f76982628b2b09927a751a87d64f3ab))
+
 ## [2.15.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.14.0...v2.15.0) (2026-12-06)
 
 
