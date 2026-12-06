@@ -74,7 +74,7 @@
       flake = false;
     };
     jacobpevans-cc-plugins = {
-      url = "github:dryvist/claude-code-plugins?ref=v6";
+      url = "github:JacobPEvans-ai/claude-code-plugins?ref=v6";
       flake = false;
     };
     karpathy-skills = {
