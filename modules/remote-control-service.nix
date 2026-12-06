@@ -58,6 +58,10 @@ in
     {
       assertions = [
         {
+          assertion = !serviceCfg.enable || cfg.enable;
+          message = "programs.claude.remoteControl.service requires programs.claude.enable.";
+        }
+        {
           assertion =
             !serviceCfg.enable
             || (

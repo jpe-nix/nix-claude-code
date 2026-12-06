@@ -8,22 +8,7 @@
   ...
 }:
 let
-  mkHomeConfiguration =
-    extraModule:
-    inputs.home-manager.lib.homeManagerConfiguration {
-      inherit pkgs;
-      modules = [
-        self.homeModules.default
-        {
-          home = {
-            username = "ci-tester";
-            homeDirectory = "/tmp/ci-tester-home";
-            stateVersion = "25.11";
-          };
-        }
-        extraModule
-      ];
-    };
+  mkHomeConfiguration = import ./home-configuration.nix { inherit inputs self pkgs; };
 
   mkActivation = extraModule: (mkHomeConfiguration extraModule).activationPackage;
 
@@ -115,29 +100,6 @@ let
       enable = true;
       package = null;
       settings.env.CLAUDE_CODE_SUBAGENT_MODEL = "local-router-model";
-    };
-  };
-
-  remoteControlServiceConfig = mkHomeConfiguration {
-    programs.claude = {
-      enable = true;
-      package = pkgs.hello;
-      remoteControl.service = {
-        enable = true;
-        workingDirectory = "/example/work";
-        name = "check-service";
-      };
-    };
-  };
-
-  remoteControlServiceAgent =
-    remoteControlServiceConfig.config.launchd.agents.claude-remote-control.config;
-  remoteControlServiceProgram = builtins.elemAt remoteControlServiceAgent.ProgramArguments 2;
-
-  remoteControlServiceDisabledConfig = mkHomeConfiguration {
-    programs.claude = {
-      enable = true;
-      package = null;
     };
   };
 
@@ -361,29 +323,6 @@ in
         echo ok > $out
       '';
 }
-# The Remote Control service defines a launchd agent, which only exists on
-# Darwin, so this check (which reads config.launchd.agents) is gated on the
-# same platform as the module.
-// (lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-  remote-control-service =
-    assert lib.assertMsg (
-      remoteControlServiceConfig.config.launchd.agents ? claude-remote-control
-    ) "enabled Remote Control service did not define its launchd agent";
-    assert lib.assertMsg (
-      remoteControlServiceAgent.WorkingDirectory == "/example/work"
-    ) "Remote Control launchd agent has the wrong WorkingDirectory";
-    assert lib.assertMsg (
-      lib.hasInfix "remote-control" remoteControlServiceProgram
-      && lib.hasInfix "--name" remoteControlServiceProgram
-      && lib.hasInfix "check-service" remoteControlServiceProgram
-    ) "Remote Control launchd agent is missing its command or name argument";
-    assert lib.assertMsg (
-      !(remoteControlServiceAgent.EnvironmentVariables ? ANTHROPIC_BASE_URL)
-    ) "Remote Control launchd agent must not set ANTHROPIC_BASE_URL";
-    assert lib.assertMsg (
-      !(remoteControlServiceDisabledConfig.config.launchd.agents ? claude-remote-control)
-    ) "disabled Remote Control service unexpectedly defined its launchd agent";
-    pkgs.runCommand "remote-control-service-check" { } "echo ok > $out";
-})
 // (import ./hook-events.nix { inherit pkgs mkActivation; })
 // (import ./auto-compact.nix { inherit pkgs mkActivation; })
+// (import ./remote-control-service.nix { inherit pkgs lib mkHomeConfiguration; })
