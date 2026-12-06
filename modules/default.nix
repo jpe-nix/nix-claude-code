@@ -18,6 +18,7 @@
     ./mcp.nix
     ./install.nix
     ./latest.nix
+    ./remote-control-service.nix
     ./components.nix
     ./registry.nix
     ./orphan-cleanup.nix
