@@ -9,7 +9,6 @@ let
   enabledConfig = mkHomeConfiguration {
     programs.claude = {
       enable = true;
-      package = pkgs.hello;
       remoteControl.service = {
         enable = true;
         workingDirectory = "/example/work";
@@ -45,7 +44,8 @@ lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
       agent.WorkingDirectory == "/example/work"
     ) "Remote Control launchd agent has the wrong WorkingDirectory";
     assert lib.assertMsg (
-      lib.hasInfix "remote-control" program
+      lib.hasInfix enabledConfig.config.programs.claude.binaryPath program
+      && lib.hasInfix "remote-control" program
       && lib.hasInfix "--name" program
       && lib.hasInfix "check-service" program
     ) "Remote Control launchd agent is missing its command or name argument";
