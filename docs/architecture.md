@@ -53,7 +53,7 @@ flowchart TB
     flake_parts --> FLM
 ```
 
-Shared instruction files live in the [dryvist/ai-llm-prompts catalog](https://github.com/dryvist/ai-llm-prompts).
+Shared instruction files live in the [jpe-ai-agents/ai-llm-prompts catalog](https://github.com/jpe-ai-agents/ai-llm-prompts).
 This flake does not consume them as an input.
 
 ## Module composition
