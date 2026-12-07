@@ -114,11 +114,6 @@
       url = "github:browser-use/browser-use";
       flake = false;
     };
-    vct-cribl-pack-validator-skills = {
-      url = "github:VisiCore/vct-cribl-pack-validator";
-      flake = false;
-    };
-
     fabric-src = {
       url = "github:danielmiessler/fabric";
       flake = false;

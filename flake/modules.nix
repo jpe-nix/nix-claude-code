@@ -23,7 +23,6 @@ let
       visual-explainer-marketplace
       huggingface-skills
       browser-use-skills
-      vct-cribl-pack-validator-skills
       fabric-src
       ;
   };

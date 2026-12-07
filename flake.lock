@@ -596,7 +596,6 @@
         "openai-codex": "openai-codex",
         "pins": "pins",
         "superpowers-marketplace": "superpowers-marketplace",
-        "vct-cribl-pack-validator-skills": "vct-cribl-pack-validator-skills",
         "visual-explainer-marketplace": "visual-explainer-marketplace"
       }
     },
@@ -634,22 +633,6 @@
       "original": {
         "owner": "numtide",
         "repo": "treefmt-nix",
-        "type": "github"
-      }
-    },
-    "vct-cribl-pack-validator-skills": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1792016467,
-        "narHash": "sha256-MK7p50AjsQOf+g9e1zOuaP9Qf7icTnvM9nczqEHXxiE=",
-        "owner": "VisiCore",
-        "repo": "vct-cribl-pack-validator",
-        "rev": "f6b905fdace951e559a9bd3f494de77c521b41ad",
-        "type": "github"
-      },
-      "original": {
-        "owner": "VisiCore",
-        "repo": "vct-cribl-pack-validator",
         "type": "github"
       }
     },
