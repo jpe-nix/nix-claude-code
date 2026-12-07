@@ -5,8 +5,8 @@
 | Component       | Tested / required                                                  |
 | --------------- | ------------------------------------------------------------------ |
 | Claude Code     | latest stable (Anthropic upstreams float; no version pin)          |
-| nixpkgs         | `nixos-26.05`                                                      |
-| home-manager    | `release-26.05`                                                    |
+| nixpkgs         | pinned by `jpe-nix-inputs-pins`                                    |
+| home-manager    | pinned by `jpe-nix-inputs-pins`                                    |
 | `flake-parts`   | latest                                                             |
 | `treefmt-nix`   | latest                                                             |
 | `git-hooks.nix` | latest                                                             |
