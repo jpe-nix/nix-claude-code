@@ -23,7 +23,7 @@ rules:
   secrets-inherit:
     disable: true
 
-  # dryvist/docs's ci-fix.yml uses `workflow_run` to react to a failed CI run
+  # JacobPEvans/docs's ci-fix.yml uses `workflow_run` to react to a failed CI run
   # with write access (opening a fix PR). dangerous-triggers fires on the
   # mere presence of `workflow_run`, with no way to express "guarded" in the
   # trigger itself — but the job carries two mitigations that close the

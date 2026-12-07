@@ -51,7 +51,7 @@ in
 
     # `marketplaceOverrides { inherit pkgs; ... }` returns synthetic
     # marketplace derivations (browserUseMarketplace, fabricMarketplace,
-    # criblPackValidatorMarketplace, jacobpevansMarketplace). Pass the
+    # jacobpevansMarketplace). Pass the
     # `marketplaceInputs`, `fabric-src`, `fabricVersion`, `browserUseVersion`
     # the caller wants to materialize.
     marketplaceOverrides = import ../modules/marketplace-overrides.nix;

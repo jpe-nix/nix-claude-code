@@ -2,15 +2,15 @@
   description = "Declarative Claude Code in Nix — plugins, marketplaces, skills, hooks, MCP, and permissions as composable home-manager modules. Reproducible on macOS and Linux.";
 
   inputs = {
-    # Channel branch = the intended major-version pin. Renovate cannot bump
-    # this: a branch's reference never changes, only the commits on it do, so
-    # Renovate has nothing to diff. deps-flake-lock.yml relocks the whole file
-    # weekly.
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    pins.url = "github:jpe-nix/jpe-nix-inputs-pins?ref=v0";
+
+    # This flake intentionally follows the moving unstable channel for its
+    # development tooling; the pins flake centralizes its locked revision.
+    # deps-flake-lock.yml relocks the whole file weekly.
+    nixpkgs.follows = "pins/nixpkgs-unstable";
 
     home-manager = {
-      url = "github:nix-community/home-manager/master";
-      inputs.nixpkgs.follows = "nixpkgs";
+      follows = "pins/home-manager-unstable";
     };
 
     flake-parts = {
@@ -74,7 +74,7 @@
       flake = false;
     };
     jacobpevans-cc-plugins = {
-      url = "github:dryvist/claude-code-plugins?ref=v6";
+      url = "github:JacobPEvans-ai/claude-code-plugins?ref=v6";
       flake = false;
     };
     karpathy-skills = {
@@ -114,11 +114,6 @@
       url = "github:browser-use/browser-use";
       flake = false;
     };
-    vct-cribl-pack-validator-skills = {
-      url = "github:VisiCore/vct-cribl-pack-validator";
-      flake = false;
-    };
-
     fabric-src = {
       url = "github:danielmiessler/fabric";
       flake = false;
