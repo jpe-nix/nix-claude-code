@@ -2,10 +2,11 @@
   description = "Claude Code via nix-claude-code — flake-parts setup";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    pins.url = "github:jpe-nix/jpe-nix-inputs-pins?ref=v0";
+    nixpkgs.follows = "pins/nixpkgs";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      follows = "pins/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
