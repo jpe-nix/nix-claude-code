@@ -378,6 +378,6 @@ _:
     "mcp__plugin_context7_context7__*"
     "mcp__time__*"
     "mcp__vikunja__*"
-    "mcp__youtrack__*"
+    "mcp__youtrack-clerk__*"
   ];
 }

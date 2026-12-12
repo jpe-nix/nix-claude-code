@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with a permanent pre-1.0 cadence — see `release-please-config.json`.
 
+## [2.18.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.17.0...v2.18.0) (2026-12-12)
+
+
+### Features
+
+* **permissions:** allow the youtrack-clerk MCP tools ([#506](https://github.com/jpe-nix/nix-claude-code/issues/506)) ([d07a931](https://github.com/jpe-nix/nix-claude-code/commit/d07a931a3ec5f8935f7069df540cf7279ffac0c1))
+
 ## [2.17.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.16.0...v2.17.0) (2026-12-07)
 
 
