@@ -5,7 +5,7 @@
 #
 # This file is a pure library — instantiate it with your own pkgs/lib and the
 # marketplace inputs you actually use. Each output (browserUseMarketplace,
-# fabricMarketplace, criblPackValidatorMarketplace, jacobpevansMarketplace)
+# fabricMarketplace, jacobpevansMarketplace)
 # can be plugged into `programs.claude.plugins.marketplaces.<name>.flakeInput`
 # to swap a raw input for the wrapped derivation.
 {
