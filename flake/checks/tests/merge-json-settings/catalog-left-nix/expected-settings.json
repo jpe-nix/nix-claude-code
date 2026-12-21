@@ -1,0 +1,18 @@
+{
+  "still-nix": {
+    "source": {
+      "source": "directory",
+      "path": "/example/marketplaces/still-nix"
+    },
+    "installLocation": "/example/marketplaces/still-nix",
+    "lastUpdated": "1970-01-01T00:00:00.000Z"
+  },
+  "added-by-hand": {
+    "source": {
+      "source": "github",
+      "repo": "example/catalog"
+    },
+    "installLocation": "/example/marketplaces/added-by-hand",
+    "lastUpdated": "2026-12-01T10:00:00.000Z"
+  }
+}
