@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with a permanent pre-1.0 cadence — see `release-please-config.json`.
 
+## [2.19.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.18.0...v2.19.0) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** lock jpe-ai-delegation 1.51.1 ([#512](https://github.com/jpe-nix/nix-claude-code/issues/512)) ([d741d23](https://github.com/jpe-nix/nix-claude-code/commit/d741d2361e563001cd70717cdcee2f52ff1ddb0a))
+
 ## [2.18.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.17.0...v2.18.0) (2026-12-12)
 
 
