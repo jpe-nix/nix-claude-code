@@ -80,6 +80,11 @@ if [[ -f $TARGET ]] && [[ ! -L $TARGET ]]; then
     STRIP_FILTER="${STRIP_FILTER}, .hooks"
   fi
   STRIP_FILTER="${STRIP_FILTER})"
+  # Catalog entries that Nix wrote carry the epoch as lastUpdated. Nix writes
+  # every catalog it manages again in the merge below, so dropping them here
+  # lets a catalog that left Nix load from its declared source. Entries that
+  # Claude or a person added carry a real time and stay.
+  STRIP_FILTER="${STRIP_FILTER} | del(.[]? | objects | select(.lastUpdated == \"1970-01-01T00:00:00.000Z\"))"
   if ! STRIPPED=$(jq "$STRIP_FILTER" "$TARGET" 2>/dev/null); then
     echo "$(date '+%Y-%m-%d %H:%M:%S') [WARN] Failed to strip Nix-managed keys from existing ${TARGET_NAME}, using existing file contents as-is" >&2
     if ! STRIPPED=$(cat "$TARGET"); then
