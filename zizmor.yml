@@ -52,7 +52,6 @@ rules:
         # consumers use their floating `@v1` tags. The wider first-party
         # family follows this same trust tier.
         JacobPEvans/*: ref-pin
-        JacobPEvans-personal/*: ref-pin
         # google/* (osv-scanner-action) — same trusted-publisher family as googleapis/*.
         google/*: ref-pin
         googleapis/*: ref-pin
