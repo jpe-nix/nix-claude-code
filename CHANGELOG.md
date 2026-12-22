@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with a permanent pre-1.0 cadence — see `release-please-config.json`.
 
+## [2.21.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.20.0...v2.21.0) (2026-12-22)
+
+
+### Bug Fixes
+
+* **settings:** render MCP server lists in the form Claude Code reads ([#519](https://github.com/jpe-nix/nix-claude-code/issues/519)) ([e6371b6](https://github.com/jpe-nix/nix-claude-code/commit/e6371b647cd8bdbf0b0eb1cc4301ba87e72f67db))
+
 ## [2.20.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.19.0...v2.20.0) (2026-12-22)
 
 
