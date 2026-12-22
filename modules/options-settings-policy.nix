@@ -11,6 +11,14 @@
 # what a trust boundary warrants.
 # See: https://code.claude.com/docs/en/settings
 { lib, ... }:
+let
+  # Each entry holds exactly one key; Claude Code ignores a plain string.
+  mcpServerMatch = lib.types.attrTag {
+    serverName = lib.mkOption { type = lib.types.str; };
+    serverUrl = lib.mkOption { type = lib.types.str; };
+    serverCommand = lib.mkOption { type = lib.types.listOf lib.types.str; };
+  };
+in
 {
   options = {
     # --- Hook execution -------------------------------------------------
@@ -96,7 +104,7 @@
     };
 
     allowedMcpServers = lib.mkOption {
-      type = lib.types.nullOr (lib.types.listOf lib.types.str);
+      type = lib.types.nullOr (lib.types.listOf mcpServerMatch);
       default = null;
       description = ''
         Allowlist of MCP servers that may be used at all. null = upstream
@@ -105,12 +113,13 @@
     };
 
     deniedMcpServers = lib.mkOption {
-      type = lib.types.nullOr (lib.types.listOf lib.types.str);
+      type = lib.types.nullOr (lib.types.listOf mcpServerMatch);
       default = null;
       description = ''
         Denylist of MCP servers that may never be used. null = upstream
         default (no denylist).
       '';
+      example = [ { serverUrl = "https://mcp.example.com/*"; } ];
     };
 
     # --- Remote Control and version floor -------------------------------

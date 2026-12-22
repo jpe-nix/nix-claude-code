@@ -67,31 +67,6 @@ let
       outputStyle = "concise";
     };
   };
-  # Exercises the sandbox sub-keys and one policy key. Before the renderer
-  # emitted the whole attrset, everything except enabled /
-  # autoAllowBashIfSandboxed / excludedCommands was dropped, so this fixture
-  # fails against the old behaviour.
-  sandboxPolicyActivation = mkActivation {
-    programs.claude = {
-      enable = true;
-      package = null;
-      settings = {
-        sandbox = {
-          enabled = true;
-          network = {
-            allowUnixSockets = [ "/tmp/example.sock" ];
-          };
-          filesystem = {
-            allowWritePaths = [ "/tmp/example" ];
-          };
-          failIfUnavailable = true;
-        };
-        disableSkillShellExecution = true;
-        minimumVersion = "2.1.251";
-      };
-    };
-  };
-
   # A caller-supplied raw env entry must beat the subagent pin per key —
   # a consuming repository points CLAUDE_CODE_SUBAGENT_MODEL at local
   # router model names.
@@ -224,42 +199,6 @@ in
       echo ok > $out
     '';
 
-  # Regression: every sandbox sub-key a caller sets must reach settings.json.
-  # `sandbox` is in settings.nix's `knownSettingsKeys`, so it is excluded from
-  # the freeform passthrough — when the renderer named sub-keys individually,
-  # anything else was silently discarded.
-  sandbox-policy-render =
-    pkgs.runCommand "sandbox-policy-render-test" { nativeBuildInputs = [ pkgs.jq ]; }
-      ''
-        set -euo pipefail
-        settings_json=$(grep -o '/nix/store/[a-z0-9]*-claude-settings\.json' \
-          ${sandboxPolicyActivation}/activate | head -1)
-
-        expect() {
-          local filter="$1" want="$2" got
-          got=$(jq -c "$filter" "$settings_json")
-          [[ "$got" == "$want" ]] || {
-            echo "$filter: expected $want, got $got" >&2
-            exit 1
-          }
-        }
-
-        # The three that always worked.
-        expect '.sandbox.enabled' 'true'
-        expect '.sandbox.autoAllowBashIfSandboxed' 'true'
-        # The ones that used to be dropped.
-        expect '.sandbox.failIfUnavailable' 'true'
-        expect '.sandbox.network.allowUnixSockets' '["/tmp/example.sock"]'
-        expect '.sandbox.filesystem.allowWritePaths' '["/tmp/example"]'
-        # Unset sub-keys stay absent rather than emitting an explicit null.
-        expect '.sandbox | has("ignoreViolations")' 'false'
-        expect '.sandbox | has("excludedCommands")' 'false'
-        # Policy keys render at the top level.
-        expect '.disableSkillShellExecution' 'true'
-        expect '.minimumVersion' '"2.1.251"'
-        echo ok > $out
-      '';
-
   # `latest.installOnActivation` must register the activation entry only
   # when set, and only on darwin (the module's own gate).
   latest-install-on-activation = pkgs.runCommand "latest-install-on-activation-test" { } ''
@@ -325,4 +264,5 @@ in
 }
 // (import ./hook-events.nix { inherit pkgs mkActivation; })
 // (import ./auto-compact.nix { inherit pkgs mkActivation; })
+// (import ./sandbox-policy.nix { inherit pkgs mkActivation; })
 // (import ./remote-control-service.nix { inherit pkgs lib mkHomeConfiguration; })
