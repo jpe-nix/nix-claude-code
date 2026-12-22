@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with a permanent pre-1.0 cadence — see `release-please-config.json`.
 
+## [2.20.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.19.0...v2.20.0) (2026-12-22)
+
+
+### Bug Fixes
+
+* **marketplaces:** drop catalog entries that left Nix ([#515](https://github.com/jpe-nix/nix-claude-code/issues/515)) ([dd3058c](https://github.com/jpe-nix/nix-claude-code/commit/dd3058cb85ab5f9c3ce74050c57c765c9d75c800))
+
 ## [2.19.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.18.0...v2.19.0) (2026-12-21)
 
 
