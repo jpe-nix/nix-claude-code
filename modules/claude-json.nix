@@ -92,6 +92,8 @@ let
     formatted
     // {
       installLocation = "${cfg.configDirAbs}/plugins/marketplaces/${marketplaceName}";
+      # Marks the entry as written by Nix; merge-json-settings.sh drops
+      # existing entries that carry this exact value before it merges.
       lastUpdated = "1970-01-01T00:00:00.000Z";
     }
   ) nixManagedMarketplaces;
