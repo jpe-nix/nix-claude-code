@@ -65,8 +65,7 @@ Consumers still resolve Deny > Ask > Allow, so a coarse allow (`git`,
 
 Nix-first philosophy: package **install** commands are denied — environments
 are defined by Nix, Homebrew, or bun/bunx, and an ad-hoc install mutates
-state Nix believes it owns. `npx` and `pnpx` are denied for the same reason;
-`bunx` and `uvx` are the sanctioned ad-hoc runners.
+state Nix believes it owns. `bunx` and `uvx` are the preferred ad-hoc runners.
 
 ## Consumers filter, data does not
 

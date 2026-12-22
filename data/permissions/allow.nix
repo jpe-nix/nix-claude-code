@@ -316,7 +316,7 @@ _:
     "brew outdated"
     "brew search"
     "bun test"
-    # bunx is the sanctioned ad-hoc package runner (npx/pnpx are denied).
+    # bunx is the preferred ad-hoc package runner.
     "bunx"
     "check-jsonschema"
     "claude config get"
