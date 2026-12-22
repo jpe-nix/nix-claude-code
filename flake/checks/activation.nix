@@ -88,6 +88,10 @@ let
         };
         disableSkillShellExecution = true;
         minimumVersion = "2.1.251";
+        deniedMcpServers = [
+          { serverUrl = "https://mcp.example.com/*"; }
+          { serverName = "example"; }
+        ];
       };
     };
   };
@@ -257,6 +261,7 @@ in
         # Policy keys render at the top level.
         expect '.disableSkillShellExecution' 'true'
         expect '.minimumVersion' '"2.1.251"'
+        expect '.deniedMcpServers' '[{"serverUrl":"https://mcp.example.com/*"},{"serverName":"example"}]'
         echo ok > $out
       '';
 
