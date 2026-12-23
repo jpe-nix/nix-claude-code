@@ -68,12 +68,22 @@ let
   #   - Any other type keeps its source type and url unchanged
   #   - A Nix-managed marketplace (non-null `flakeInput`) of any type becomes
   #     the same "directory" source with `autoUpdate = nixManagedAutoUpdate`:
-  #     Claude reads the Nix-linked dir and never refreshes it from a remote
+  #     Claude reads the Nix-linked dir and never refreshes it from a remote.
+  #     The reserved names below are the one exception: they are never
+  #     Nix-managed and always render as their upstream github source.
   #
   # Usage: Import this function in any module that needs to transform marketplaces:
   #   claudeRegistry = import ../lib/claude-registry.nix { inherit lib homeDir; };
   #   transformed = claudeRegistry.toClaudeMarketplaceFormat name marketplace;
   #
+  # Claude Code accepts these two marketplace names only as `github` sources
+  # in the anthropics org and refuses them as `directory` sources, so they
+  # are never Nix-managed: even a caller-attached `flakeInput` leaves the
+  # render as the upstream github source, and Claude fetches them itself.
+  reservedNames = [
+    "claude-plugins-official"
+    "anthropic-agent-skills"
+  ];
   getMarketplaceName = name: lib.last (lib.splitString "/" name);
   toClaudeMarketplaceFormat =
     name: m:
@@ -106,7 +116,7 @@ let
         local = directorySource;
         directory = directorySource;
       };
-      nixManaged = (m.flakeInput or null) != null;
+      nixManaged = (m.flakeInput or null) != null && !(builtins.elem name reservedNames);
     in
     if nixManaged then
       {

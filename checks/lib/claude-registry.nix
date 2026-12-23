@@ -45,6 +45,20 @@ let
     };
     flakeInput = ./fixtures;
   };
+
+  # Claude Code accepts these two reserved marketplace names only as github
+  # sources in the anthropics org — it refuses them as directory sources.
+  # They are never Nix-managed: even when a caller attaches a flakeInput
+  # (the managed state), the render of the real catalog entry must stay a
+  # github source that Claude fetches itself.
+  catalog = import ../../modules/plugins-catalog/marketplaces.nix { inherit lib; };
+  reservedNames = [
+    "claude-plugins-official"
+    "anthropic-agent-skills"
+  ];
+  reservedWithInput = lib.mapAttrs (
+    name: m: reg.toClaudeMarketplaceFormat name (m // { flakeInput = ./fixtures; })
+  ) (lib.filterAttrs (name: _: builtins.elem name reservedNames) catalog.marketplaces);
 in
 {
   "test (registry): Nix-managed marketplace renders a directory source with autoUpdate" = {
@@ -89,5 +103,19 @@ in
   "test (registry): directory path follows a non-default configDir" = {
     expr = localCustomDir.source.path;
     expected = "/home/tester/.config/claude/plugins/marketplaces/fabric-patterns";
+  };
+
+  "test (registry): reserved anthropic marketplaces never render as a directory source" = {
+    expr = map (name: reservedWithInput.${name}.source) reservedNames;
+    expected = [
+      {
+        source = "github";
+        repo = "anthropics/claude-plugins-official";
+      }
+      {
+        source = "github";
+        repo = "anthropics/skills";
+      }
+    ];
   };
 }

@@ -1,21 +1,5 @@
 {
   "nodes": {
-    "anthropic-agent-skills": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1794838967,
-        "narHash": "sha256-Gr9LatjawHHK9uKpoclWoiDHZ0NTpP3/4Pmeatl8p/Q=",
-        "owner": "anthropics",
-        "repo": "skills",
-        "rev": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
-        "type": "github"
-      },
-      "original": {
-        "owner": "anthropics",
-        "repo": "skills",
-        "type": "github"
-      }
-    },
     "axton-obsidian-visual-skills": {
       "flake": false,
       "locked": {
@@ -173,22 +157,6 @@
       "original": {
         "owner": "anthropics",
         "repo": "claude-cookbooks",
-        "type": "github"
-      }
-    },
-    "claude-plugins-official": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1795223871,
-        "narHash": "sha256-tG21jUglH8pac5VSDZN7f68vCwThl3GkBOnxz9T9VyE=",
-        "owner": "anthropics",
-        "repo": "claude-plugins-official",
-        "rev": "73c8cf3ea7e296057b467990f2f5d61b4c922260",
-        "type": "github"
-      },
-      "original": {
-        "owner": "anthropics",
-        "repo": "claude-plugins-official",
         "type": "github"
       }
     },
@@ -564,7 +532,6 @@
     },
     "root": {
       "inputs": {
-        "anthropic-agent-skills": "anthropic-agent-skills",
         "axton-obsidian-visual-skills": "axton-obsidian-visual-skills",
         "bills-claude-skills": "bills-claude-skills",
         "bitwarden-marketplace": "bitwarden-marketplace",
@@ -575,7 +542,6 @@
         "claude-code-plugins-plus": "claude-code-plugins-plus",
         "claude-code-workflows": "claude-code-workflows",
         "claude-cookbooks": "claude-cookbooks",
-        "claude-plugins-official": "claude-plugins-official",
         "claude-skills": "claude-skills",
         "dryvist-github": "dryvist-github",
         "fabric-src": "fabric-src",

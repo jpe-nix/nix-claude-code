@@ -4,8 +4,6 @@ let
     inherit (inputs)
       claude-code-plugins
       claude-cookbooks
-      claude-plugins-official
-      anthropic-agent-skills
       bills-claude-skills
       bitwarden-marketplace
       cc-dev-tools

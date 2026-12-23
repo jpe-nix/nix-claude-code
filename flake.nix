@@ -36,14 +36,6 @@
       url = "github:anthropics/claude-cookbooks";
       flake = false;
     };
-    claude-plugins-official = {
-      url = "github:anthropics/claude-plugins-official";
-      flake = false;
-    };
-    anthropic-agent-skills = {
-      url = "github:anthropics/skills";
-      flake = false;
-    };
 
     bills-claude-skills = {
       url = "github:BillChirico/bills-claude-skills";
