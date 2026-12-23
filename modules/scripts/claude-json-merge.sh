@@ -57,11 +57,13 @@ _jq_to_file() {
   trap 'rm -f "$tmp"' EXIT
   if jq "$@" >"$tmp"; then
     $DRY_RUN_CMD mv "$tmp" "$CLAUDE_JSON"
-    trap - EXIT
   else
     echo "warning: $msg" >&2
     rm -f "$tmp"
   fi
+  # The script is sourced, so the trap lives in the caller's shell; clear it
+  # once tmp is handled or a later exit hits an unset variable under set -u.
+  trap - EXIT
 }
 
 trust_projects=$(_build_trust_overlay "$TRUSTED_PROJECT_DIRS")

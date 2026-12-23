@@ -264,6 +264,53 @@
               echo ok > $out
             '';
 
+        # Regression guard: when the merge itself fails (e.g. ~/.claude.json
+        # holds invalid JSON), the script must warn and exit 0, not abort the
+        # activation. _jq_to_file installs an EXIT trap on a local $tmp that
+        # only existed inside the function; since the script is sourced, the
+        # trap fired in the caller's shell after it returned, tripping set -u
+        # with "tmp: unbound variable". A build sandbox can run as a user for
+        # whom chmod 000 has no effect, so use invalid JSON instead.
+        claude-json-merge-invalid-json-soft-fail =
+          pkgs.runCommand "claude-json-merge-invalid-json-soft-fail-test" { nativeBuildInputs = [ pkgs.jq ]; }
+            ''
+              set -euo pipefail
+              export HOME=$(mktemp -d)
+              printf '{\n' > "$HOME/.claude.json"
+
+              export OVERLAY_FILE=$(mktemp)
+              echo '{"mcpServers":{}}' > "$OVERLAY_FILE"
+              export TRUSTED_PROJECT_DIRS='[]'
+              export DRY_RUN_CMD=""
+
+              set +e
+              bash -euo pipefail -c ". ${../modules/scripts/claude-json-merge.sh}" 2>stderr.log
+              rc=$?
+              set -e
+
+              [ "$rc" -eq 0 ] || {
+                echo "activation aborted on invalid JSON (rc=$rc):" >&2
+                cat stderr.log >&2
+                exit 1
+              }
+              grep -q "warning: Failed to update" stderr.log || {
+                echo "expected a warning naming the file, got:" >&2
+                cat stderr.log >&2
+                exit 1
+              }
+              if grep -q "unbound variable" stderr.log; then
+                echo "EXIT trap leaked into the caller's shell:" >&2
+                cat stderr.log >&2
+                exit 1
+              fi
+              # The broken file must be left exactly as it was.
+              grep -qx '{' "$HOME/.claude.json" || {
+                echo "claude.json was modified despite the failure" >&2
+                exit 1
+              }
+              echo ok > $out
+            '';
+
       }
       // mergeJsonSettingsChecks
       // activationChecks
