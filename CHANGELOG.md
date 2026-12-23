@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with a permanent pre-1.0 cadence — see `release-please-config.json`.
 
+## [2.23.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.22.0...v2.23.0) (2026-12-23)
+
+
+### Bug Fixes
+
+* **settings:** clear the merge EXIT trap so an unreadable claude.json soft-fails ([#527](https://github.com/jpe-nix/nix-claude-code/issues/527)) ([07db024](https://github.com/jpe-nix/nix-claude-code/commit/07db0247126af65564596863a5a443df4df4118c))
+
 ## [2.22.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.21.0...v2.22.0) (2026-12-22)
 
 
