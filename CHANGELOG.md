@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with a permanent pre-1.0 cadence — see `release-please-config.json`.
 
+## [2.24.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.23.0...v2.24.0) (2026-12-24)
+
+
+### Features
+
+* **permissions:** deny commands that destroy managed infrastructure ([#530](https://github.com/jpe-nix/nix-claude-code/issues/530)) ([5b8dd21](https://github.com/jpe-nix/nix-claude-code/commit/5b8dd21f3b1f9c17606946ef2a94bd06c248d3df))
+
 ## [2.23.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.22.0...v2.23.0) (2026-12-23)
 
 
