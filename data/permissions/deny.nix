@@ -66,6 +66,22 @@ _:
     "aws s3 rb"
     "aws s3 rm"
 
+    # infrastructure — removal of every managed resource, and secret-store
+    # operations that lock out all clients or replace stored data.
+    "tofu apply -destroy"
+    "tofu destroy"
+    "terraform apply -destroy"
+    "terraform destroy"
+    "bao policy delete"
+    "bao operator raft remove-peer"
+    "bao operator raft snapshot restore"
+    "bao operator rekey"
+    "bao operator seal"
+    "vault operator raft remove-peer"
+    "vault operator raft snapshot restore"
+    "vault operator rekey"
+    "vault operator seal"
+
     # credentials and publishing — actions an agent's own credentials can
     # perform that a filesystem boundary cannot undo.
     "gh auth"
@@ -131,6 +147,8 @@ _:
     "git commit -n"
     "git config core.hooksPath"
     "git merge --no-verify"
+    "git push --force"
+    "git push -f"
     "git rebase --no-verify"
     "pre-commit uninstall"
     "rm -rf .git/hooks"
