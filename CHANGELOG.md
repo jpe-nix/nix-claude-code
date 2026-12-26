@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with a permanent pre-1.0 cadence — see `release-please-config.json`.
 
+## [2.26.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.25.0...v2.26.0) (2026-12-26)
+
+
+### Features
+
+* **permissions:** deny the cli-hub commands that change or start software ([#539](https://github.com/jpe-nix/nix-claude-code/issues/539)) ([7a2e5ed](https://github.com/jpe-nix/nix-claude-code/commit/7a2e5edf4c6a03bc13bc6d8888924cdebfbed6af))
+
 ## [2.25.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.24.0...v2.25.0) (2026-12-26)
 
 
