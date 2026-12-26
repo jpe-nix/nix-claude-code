@@ -6,6 +6,16 @@
 # caller overrides it.
 # See: https://code.claude.com/docs/en/settings
 { lib, ... }:
+let
+  autoCompactWindowType = lib.types.addCheck lib.types.int (n: n >= 100000);
+  effortLevels = [
+    "low"
+    "medium"
+    "high"
+    "xhigh"
+  ];
+  maxEffortLevels = effortLevels ++ [ "max" ];
+in
 {
   options = {
     autoCompactEnabled = lib.mkOption {
@@ -40,17 +50,110 @@
       '';
     };
 
-    # Emitted as an env var rather than the `autoCompactWindow` settings
-    # key. null leaves Claude Code's own default in effect.
     autoCompactWindow = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
+      type = lib.types.nullOr (
+        lib.types.coercedTo (lib.types.strMatching "[0-9]+") lib.toInt autoCompactWindowType
+      );
       default = null;
-      example = "500000";
+      example = 500000;
       description = ''
-        Auto-compact window in tokens. Emitted as
-        `CLAUDE_CODE_AUTO_COMPACT_WINDOW` in the `env` block, where it
-        outranks `/autocompact`, `--autocompact` and saved per-model
-        windows. null = unset (Claude Code's own default).
+        Auto-compact window in tokens; must be at least 100000. Emitted as
+        the native `autoCompactWindow` number. A string of digits is accepted
+        for compatibility and converted to a number. null = unset (Claude
+        Code's model-tuned default).
+
+        `env.CLAUDE_CODE_AUTO_COMPACT_WINDOW` remains available for scripts
+        or cloud environments. That variable takes precedence over this
+        option, `/autocompact`, `--autocompact`, and per-model windows.
+      '';
+    };
+
+    modelSettings = lib.mkOption {
+      type = lib.types.nullOr (
+        lib.types.attrsOf (
+          lib.types.submodule {
+            freeformType = lib.types.attrs;
+            options = {
+              effortLevel = lib.mkOption {
+                type = lib.types.nullOr (lib.types.enum effortLevels);
+                default = null;
+                description = "Saved reasoning effort for this model.";
+              };
+              maxEffortLevel = lib.mkOption {
+                type = lib.types.nullOr (lib.types.enum maxEffortLevels);
+                default = null;
+                description = "Highest effort level this model may use; `max` sets no cap.";
+              };
+              autoCompactWindow = lib.mkOption {
+                type = lib.types.nullOr (lib.types.either autoCompactWindowType (lib.types.enum [ "auto" ]));
+                default = null;
+                description = "Auto-compact window in tokens for this model, or `auto`.";
+              };
+            };
+          }
+        )
+      );
+      apply =
+        modelSettings:
+        if modelSettings == null then
+          null
+        else
+          let
+            filtered = lib.filterAttrs (_: model: model != { }) (
+              lib.mapAttrs (_: model: lib.filterAttrs (_: value: value != null) model) modelSettings
+            );
+          in
+          if filtered == { } then null else filtered;
+      default = null;
+      example = {
+        sonnet.effortLevel = "medium";
+      };
+      description = ''
+        Per-model settings. Each model can set `effortLevel`,
+        `maxEffortLevel`, and `autoCompactWindow`; extra fields pass through
+        unchanged. Null fields and entries with no remaining fields are
+        omitted from `settings.json`.
+      '';
+    };
+
+    maxEffortLevel = lib.mkOption {
+      type = lib.types.nullOr (lib.types.enum maxEffortLevels);
+      default = null;
+      description = ''
+        Highest effort level any model may use; `max` sets no cap. null =
+        upstream default (no cap).
+      '';
+    };
+
+    idleCompaction = lib.mkOption {
+      type = lib.types.nullOr lib.types.bool;
+      default = null;
+      description = ''
+        Compact eligible conversations after they have been idle. null =
+        upstream default (`true` when the session meets the documented
+        conditions).
+      '';
+    };
+
+    precomputeCompactionEnabled = lib.mkOption {
+      type = lib.types.nullOr lib.types.bool;
+      default = null;
+      description = ''
+        Summarize conversations in the background before automatic
+        compaction where available. null = upstream default (enabled on
+        supported plans and sessions).
+      '';
+    };
+
+    idleCompactMinTokens = lib.mkOption {
+      type = lib.types.nullOr lib.types.ints.positive;
+      default = null;
+      example = 150000;
+      description = ''
+        Context size in tokens at which idle compaction applies. Emitted as
+        `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS` in the `env` block. null =
+        unset (upstream default: 200000); values below 100000 are raised by
+        Claude Code to 100000.
       '';
     };
 

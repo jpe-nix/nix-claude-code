@@ -65,14 +65,14 @@ let
   };
 
   # Builder-merged `env` defaults: upstream timeouts, the curated
-  # auto-compact options, the subagent pin, caller env, and API_KEY_HELPER
+  # auto-compact thresholds, the subagent pin, caller env, and API_KEY_HELPER
   # if enabled. Merge order and the per-key override contract live in
   # ./settings-env.nix; settings-assertions.nix validates the result.
   envAttrs = import ./settings-env.nix {
     inherit lib cfg homeDir;
   };
 
-  # Build-time validation (env-var names, autoCompact range, the empty-`ask`
+  # Build-time validation (env-var names, auto-compact ranges, the empty-`ask`
   # rule, and the five-minute human-wait cap). Split into its own file to
   # keep this one under the repo's per-file size limit.
   settingsAssertions = import ./settings-assertions.nix { inherit lib cfg envAttrs; };
@@ -116,21 +116,9 @@ let
   # verbatim. Restores the contract documented in options-settings.nix after
   # the #39 settings.json rewrite dropped it.
   #
-  # This list must mirror the top-level named options in options-settings.nix
-  # that this builder emits *explicitly* below. Curated `nullOr` options are
-  # deliberately NOT added here — they ride this freeform path instead, and
-  # the null-filter is what keeps their default (unset) from ever emitting.
-  # Exception: `autoCompactThresholdPercent` IS listed here even though it's
-  # a curated `nullOr` option, because it has no settings.json key of its
-  # own — it's consumed above into `autoCompactEnv`/`envAttrs` instead, so
-  # letting it ride freeform would leak a bogus top-level JSON key. Same
-  # for the subagent trio (`options-subagents.nix`), consumed into
-  # `subagentEnv`/`envAttrs` above. `outputStyle` and `effortLevel` are
-  # listed for the same class of reason: each is consumed into its
-  # `resolved*` value below (catalog option wins, top-level alias falls
-  # back), so the raw curated option must not also ride freeform.
-  # `hooks` is listed here because it needs the typed-hooks merge above,
-  # not a verbatim passthrough — see `hooksAttrs`.
+  # Options rendered separately, consumed into env, or merged by dedicated
+  # builders stay out of freeform passthrough. Other nullable options ride
+  # that path and are omitted when unset.
   knownSettingsKeys = [
     "alwaysThinkingEnabled"
     "cleanupPeriodDays"
@@ -142,7 +130,7 @@ let
     "schemaUrl"
     "sandbox"
     "autoCompactThresholdPercent"
-    "autoCompactWindow"
+    "idleCompactMinTokens"
     "subagentModel"
     "forceSubagentModel"
     "forkSubagents"

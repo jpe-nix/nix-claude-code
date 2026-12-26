@@ -60,6 +60,7 @@ let
   # untouched defaults are held to it. The Fable ban is absolute and sits
   # outside this escape hatch — `subagentModel` is deliberately not listed.
   subagentOptionsExplicit = !cfg.settings.forceSubagentModel || cfg.settings.forkSubagents;
+
 in
 [
   {
