@@ -107,20 +107,20 @@ Human-wait dialogs are capped at five minutes — see [Never wait for a human](n
 Declared in `modules/options-settings.nix`, all default to `null` — meaning
 "omit the key, use Claude's own upstream default" — until you set one:
 
-| Option                        | Type                  | Upstream default when unset  |
-| ----------------------------- | --------------------- | ---------------------------- |
-| `autoCompactEnabled`          | bool                  | `true`                       |
-| `autoCompactThresholdPercent` | int (1-100)           | unset (`auto` window)        |
-| `autoCompactWindow`           | str                   | unset (`auto` window)        |
-| `outputStyle`                 | str                   | unset                        |
-| `includeCoAuthoredBy`         | bool                  | `true`                       |
-| `enableAllProjectMcpServers`  | bool                  | `false`                      |
-| `editorMode`                  | `"normal"` \| `"vim"` | `"normal"`                   |
-| `includeGitInstructions`      | bool                  | `true`                       |
-| `fileCheckpointingEnabled`    | bool                  | `true`                       |
-| `plansDirectory`              | str                   | `~/.claude/plans`            |
-| `language`                    | str                   | unset (follows conversation) |
-| `fallbackModel`               | list of str           | unset (no fallback)          |
+| Option                       | Type                                 | Upstream default when unset  |
+| ---------------------------- | ------------------------------------ | ---------------------------- |
+| `maxEffortLevel`             | enum (low, medium, high, xhigh, max) | unset (no cap)               |
+| `outputStyle`                | str                                  | unset                        |
+| `includeCoAuthoredBy`        | bool                                 | `true`                       |
+| `enableAllProjectMcpServers` | bool                                 | `false`                      |
+| `editorMode`                 | enum (normal, vim)                   | `"normal"`                   |
+| `includeGitInstructions`     | bool                                 | `true`                       |
+| `fileCheckpointingEnabled`   | bool                                 | `true`                       |
+| `plansDirectory`             | str                                  | `~/.claude/plans`            |
+| `language`                   | str                                  | unset (follows conversation) |
+| `fallbackModel`              | list of str                          | unset (no fallback)          |
+
+See [compaction.md](compaction.md) for automatic, idle, and per-model compaction settings.
 
 `outputStyle` can also be set via top-level `programs.claude.outputStyle` (e.g. `"concise"`), matching `programs.claude.model`.
 
@@ -136,9 +136,9 @@ and can override individual environment defaults:
   `ENABLE_TOOL_SEARCH`, `BASH_DEFAULT_TIMEOUT_MS` (`60000`), and
   `BASH_MAX_TIMEOUT_MS` (`300000`), merged _under_
   `programs.claude.settings.env` — set any of these keys yourself to override
-  just that one. Setting `autoCompactThresholdPercent` or `autoCompactWindow`
-  adds `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` or `CLAUDE_CODE_AUTO_COMPACT_WINDOW`
-  the same way.
+  just that one. Setting `autoCompactThresholdPercent` or `idleCompactMinTokens`
+  adds `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` or
+  `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS` the same way.
 - **`hooks`** registers each configured `programs.claude.hooks.<event>`
   (`preToolUse`, `sessionStart`, etc. — see `modules/options-events.nix`)
   under its Claude Code event name (`PreToolUse`, `SessionStart`, ...),

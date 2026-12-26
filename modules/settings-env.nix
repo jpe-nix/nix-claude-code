@@ -3,7 +3,7 @@
 # Split out of ./settings.nix to keep that file under the 12KB per-file
 # size gate. Entries merge left-to-right with later entries winning per
 # key, so a caller overrides any single variable without redeclaring the
-# rest: upstream defaults, then the curated auto-compact options, then
+# rest: upstream defaults, then the curated auto-compact thresholds, then
 # the subagent pin, then `programs.claude.settings.env`, then
 # API_KEY_HELPER when enabled.
 {
@@ -25,16 +25,15 @@ let
     BASH_MAX_TIMEOUT_MS = "300000";
   };
 
-  # autoCompactThresholdPercent is a curated option (options-settings.nix),
-  # not a real settings.json key — Claude Code only exposes this via the
-  # CLAUDE_AUTOCOMPACT_PCT_OVERRIDE env var. Merged before cfg.settings.env
-  # so a caller-supplied raw env entry for the same var still wins.
+  # These curated options (options-settings.nix) are environment variables,
+  # not settings.json keys. Merged before cfg.settings.env so a caller-supplied
+  # raw env entry for the same variable still wins.
   autoCompactEnv =
     lib.optionalAttrs (cfg.settings.autoCompactThresholdPercent != null) {
       CLAUDE_AUTOCOMPACT_PCT_OVERRIDE = toString cfg.settings.autoCompactThresholdPercent;
     }
-    // lib.optionalAttrs (cfg.settings.autoCompactWindow != null) {
-      CLAUDE_CODE_AUTO_COMPACT_WINDOW = cfg.settings.autoCompactWindow;
+    // lib.optionalAttrs (cfg.settings.idleCompactMinTokens != null) {
+      CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS = toString cfg.settings.idleCompactMinTokens;
     };
 
   # Subagent model pinning (options-subagents.nix). With
