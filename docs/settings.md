@@ -107,20 +107,36 @@ Human-wait dialogs are capped at five minutes — see [Never wait for a human](n
 Declared in `modules/options-settings.nix`, all default to `null` — meaning
 "omit the key, use Claude's own upstream default" — until you set one:
 
-| Option                        | Type                  | Upstream default when unset  |
-| ----------------------------- | --------------------- | ---------------------------- |
-| `autoCompactEnabled`          | bool                  | `true`                       |
-| `autoCompactThresholdPercent` | int (1-100)           | unset (`auto` window)        |
-| `autoCompactWindow`           | str                   | unset (`auto` window)        |
-| `outputStyle`                 | str                   | unset                        |
-| `includeCoAuthoredBy`         | bool                  | `true`                       |
-| `enableAllProjectMcpServers`  | bool                  | `false`                      |
-| `editorMode`                  | `"normal"` \| `"vim"` | `"normal"`                   |
-| `includeGitInstructions`      | bool                  | `true`                       |
-| `fileCheckpointingEnabled`    | bool                  | `true`                       |
-| `plansDirectory`              | str                   | `~/.claude/plans`            |
-| `language`                    | str                   | unset (follows conversation) |
-| `fallbackModel`               | list of str           | unset (no fallback)          |
+| Option                        | Type                                                          | Upstream default when unset          |
+| ----------------------------- | ------------------------------------------------------------- | ------------------------------------ |
+| `autoCompactEnabled`          | bool                                                          | `true`                               |
+| `autoCompactThresholdPercent` | int (1-100), env variable                                     | unset                                |
+| `autoCompactWindow`           | int or digit string; JSON number                              | unset (model-tuned window)           |
+| `modelSettings`               | attrset by model; typed effort and window fields              | unset                                |
+| `maxEffortLevel`              | enum (low, medium, high, xhigh, max)                          | unset (no cap)                       |
+| `idleCompaction`              | bool                                                          | `true` for eligible sessions         |
+| `precomputeCompactionEnabled` | bool                                                          | unset (enabled where available)      |
+| `idleCompactMinTokens`        | positive int, env variable                                    | 200000                               |
+| `outputStyle`                 | str                                                           | unset                                |
+| `includeCoAuthoredBy`         | bool                                                          | `true`                               |
+| `enableAllProjectMcpServers`  | bool                                                          | `false`                              |
+| `editorMode`                  | enum (normal, vim)                                            | `"normal"`                           |
+| `includeGitInstructions`      | bool                                                          | `true`                               |
+| `fileCheckpointingEnabled`    | bool                                                          | `true`                               |
+| `plansDirectory`              | str                                                           | `~/.claude/plans`                    |
+| `language`                    | str                                                           | unset (follows conversation)         |
+| `fallbackModel`               | list of str                                                   | unset (no fallback)                  |
+
+`modelSettings.<model>` accepts `effortLevel` (`"low"`, `"medium"`, `"high"`,
+or `"xhigh"`), `maxEffortLevel` (the same values plus `"max"`), and
+`autoCompactWindow` (an integer of at least `100000` or `"auto"`). Additional
+fields pass through. Null fields and entries left empty are omitted.
+
+`autoCompactWindow` requires at least `100000` tokens. The previous digit-string
+form remains accepted and is written as a JSON number. To use
+`CLAUDE_CODE_AUTO_COMPACT_WINDOW` for scripts or cloud environments, set it
+directly in `programs.claude.settings.env`; it takes precedence over the native
+setting, `/autocompact`, `--autocompact`, and per-model windows.
 
 `outputStyle` can also be set via top-level `programs.claude.outputStyle` (e.g. `"concise"`), matching `programs.claude.model`.
 
@@ -136,9 +152,9 @@ and can override individual environment defaults:
   `ENABLE_TOOL_SEARCH`, `BASH_DEFAULT_TIMEOUT_MS` (`60000`), and
   `BASH_MAX_TIMEOUT_MS` (`300000`), merged _under_
   `programs.claude.settings.env` — set any of these keys yourself to override
-  just that one. Setting `autoCompactThresholdPercent` or `autoCompactWindow`
-  adds `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` or `CLAUDE_CODE_AUTO_COMPACT_WINDOW`
-  the same way.
+  just that one. Setting `autoCompactThresholdPercent` or `idleCompactMinTokens`
+  adds `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` or
+  `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS` the same way.
 - **`hooks`** registers each configured `programs.claude.hooks.<event>`
   (`preToolUse`, `sessionStart`, etc. — see `modules/options-events.nix`)
   under its Claude Code event name (`PreToolUse`, `SessionStart`, ...),

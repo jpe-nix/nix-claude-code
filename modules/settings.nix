@@ -65,14 +65,14 @@ let
   };
 
   # Builder-merged `env` defaults: upstream timeouts, the curated
-  # auto-compact options, the subagent pin, caller env, and API_KEY_HELPER
+  # auto-compact thresholds, the subagent pin, caller env, and API_KEY_HELPER
   # if enabled. Merge order and the per-key override contract live in
   # ./settings-env.nix; settings-assertions.nix validates the result.
   envAttrs = import ./settings-env.nix {
     inherit lib cfg homeDir;
   };
 
-  # Build-time validation (env-var names, autoCompact range, the empty-`ask`
+  # Build-time validation (env-var names, auto-compact ranges, the empty-`ask`
   # rule, and the five-minute human-wait cap). Split into its own file to
   # keep this one under the repo's per-file size limit.
   settingsAssertions = import ./settings-assertions.nix { inherit lib cfg envAttrs; };
@@ -117,14 +117,15 @@ let
   # the #39 settings.json rewrite dropped it.
   #
   # This list must mirror the top-level named options in options-settings.nix
-  # that this builder emits *explicitly* below. Curated `nullOr` options are
-  # deliberately NOT added here — they ride this freeform path instead, and
-  # the null-filter is what keeps their default (unset) from ever emitting.
-  # Exception: `autoCompactThresholdPercent` IS listed here even though it's
-  # a curated `nullOr` option, because it has no settings.json key of its
-  # own — it's consumed above into `autoCompactEnv`/`envAttrs` instead, so
-  # letting it ride freeform would leak a bogus top-level JSON key. Same
-  # for the subagent trio (`options-subagents.nix`), consumed into
+  # that this builder emits *explicitly* below. Most curated `nullOr` options
+  # are deliberately NOT added here — they ride this freeform path instead,
+  # and the null-filter keeps their default (unset) from ever emitting.
+  # `autoCompactThresholdPercent` and `idleCompactMinTokens` are listed here
+  # because they have no settings.json key of their own — they are consumed
+  # into environment variables, so letting them ride freeform would leak a
+  # bogus top-level JSON key. `autoCompactWindow` and `modelSettings` are
+  # listed because they are normalized below before rendering. The subagent
+  # trio (`options-subagents.nix`) is consumed into
   # `subagentEnv`/`envAttrs` above. `outputStyle` and `effortLevel` are
   # listed for the same class of reason: each is consumed into its
   # `resolved*` value below (catalog option wins, top-level alias falls
@@ -143,6 +144,8 @@ let
     "sandbox"
     "autoCompactThresholdPercent"
     "autoCompactWindow"
+    "modelSettings"
+    "idleCompactMinTokens"
     "subagentModel"
     "forceSubagentModel"
     "forkSubagents"
@@ -156,6 +159,14 @@ let
   freeformSettings = lib.filterAttrs (_: v: v != null) (
     builtins.removeAttrs cfg.settings knownSettingsKeys
   );
+
+  modelSettingsAttrs =
+    if cfg.settings.modelSettings == null then
+      { }
+    else
+      lib.filterAttrs (_: model: model != { }) (
+        lib.mapAttrs (_: model: lib.filterAttrs (_: value: value != null) model) cfg.settings.modelSettings
+      );
 
   # Build the settings object materialized into ~/.claude/settings.json.
   settings = {
@@ -197,6 +208,14 @@ let
   }
   // lib.optionalAttrs (cfg.model != null) { inherit (cfg) model; }
   // lib.optionalAttrs (resolvedOutputStyle != null) { outputStyle = resolvedOutputStyle; }
+  // lib.optionalAttrs (cfg.settings.autoCompactWindow != null) {
+    autoCompactWindow =
+      if builtins.isString cfg.settings.autoCompactWindow then
+        lib.toInt cfg.settings.autoCompactWindow
+      else
+        cfg.settings.autoCompactWindow;
+  }
+  // lib.optionalAttrs (modelSettingsAttrs != { }) { modelSettings = modelSettingsAttrs; }
   // lib.optionalAttrs (cfg.remoteControlAtStartup != null) { inherit (cfg) remoteControlAtStartup; }
   // lib.optionalAttrs (envAttrs != { }) { env = envAttrs; }
   # Sandbox configuration (Dec 2025 feature).
