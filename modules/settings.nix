@@ -116,22 +116,9 @@ let
   # verbatim. Restores the contract documented in options-settings.nix after
   # the #39 settings.json rewrite dropped it.
   #
-  # This list must mirror the top-level named options in options-settings.nix
-  # that this builder emits *explicitly* below. Most curated `nullOr` options
-  # are deliberately NOT added here — they ride this freeform path instead,
-  # and the null-filter keeps their default (unset) from ever emitting.
-  # `autoCompactThresholdPercent` and `idleCompactMinTokens` are listed here
-  # because they have no settings.json key of their own — they are consumed
-  # into environment variables, so letting them ride freeform would leak a
-  # bogus top-level JSON key. `autoCompactWindow` and `modelSettings` are
-  # listed because they are normalized below before rendering. The subagent
-  # trio (`options-subagents.nix`) is consumed into
-  # `subagentEnv`/`envAttrs` above. `outputStyle` and `effortLevel` are
-  # listed for the same class of reason: each is consumed into its
-  # `resolved*` value below (catalog option wins, top-level alias falls
-  # back), so the raw curated option must not also ride freeform.
-  # `hooks` is listed here because it needs the typed-hooks merge above,
-  # not a verbatim passthrough — see `hooksAttrs`.
+  # Options rendered separately, consumed into env, or merged by dedicated
+  # builders stay out of freeform passthrough. Other nullable options ride
+  # that path and are omitted when unset.
   knownSettingsKeys = [
     "alwaysThinkingEnabled"
     "cleanupPeriodDays"
@@ -143,8 +130,6 @@ let
     "schemaUrl"
     "sandbox"
     "autoCompactThresholdPercent"
-    "autoCompactWindow"
-    "modelSettings"
     "idleCompactMinTokens"
     "subagentModel"
     "forceSubagentModel"
@@ -159,14 +144,6 @@ let
   freeformSettings = lib.filterAttrs (_: v: v != null) (
     builtins.removeAttrs cfg.settings knownSettingsKeys
   );
-
-  modelSettingsAttrs =
-    if cfg.settings.modelSettings == null then
-      { }
-    else
-      lib.filterAttrs (_: model: model != { }) (
-        lib.mapAttrs (_: model: lib.filterAttrs (_: value: value != null) model) cfg.settings.modelSettings
-      );
 
   # Build the settings object materialized into ~/.claude/settings.json.
   settings = {
@@ -208,14 +185,6 @@ let
   }
   // lib.optionalAttrs (cfg.model != null) { inherit (cfg) model; }
   // lib.optionalAttrs (resolvedOutputStyle != null) { outputStyle = resolvedOutputStyle; }
-  // lib.optionalAttrs (cfg.settings.autoCompactWindow != null) {
-    autoCompactWindow =
-      if builtins.isString cfg.settings.autoCompactWindow then
-        lib.toInt cfg.settings.autoCompactWindow
-      else
-        cfg.settings.autoCompactWindow;
-  }
-  // lib.optionalAttrs (modelSettingsAttrs != { }) { modelSettings = modelSettingsAttrs; }
   // lib.optionalAttrs (cfg.remoteControlAtStartup != null) { inherit (cfg) remoteControlAtStartup; }
   // lib.optionalAttrs (envAttrs != { }) { env = envAttrs; }
   # Sandbox configuration (Dec 2025 feature).

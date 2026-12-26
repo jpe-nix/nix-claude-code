@@ -61,7 +61,6 @@ let
   # outside this escape hatch — `subagentModel` is deliberately not listed.
   subagentOptionsExplicit = !cfg.settings.forceSubagentModel || cfg.settings.forkSubagents;
 
-  autoCompactWindowTokens = value: if builtins.isString value then lib.toInt value else value;
 in
 [
   {
@@ -81,23 +80,6 @@ in
         cfg.settings.autoCompactThresholdPercent >= 1 && cfg.settings.autoCompactThresholdPercent <= 100
       );
     message = "programs.claude.settings.autoCompactThresholdPercent must be between 1 and 100 (percent of context window).";
-  }
-  {
-    assertion =
-      cfg.settings.autoCompactWindow == null
-      || autoCompactWindowTokens cfg.settings.autoCompactWindow >= 100000;
-    message = "programs.claude.settings.autoCompactWindow must be at least 100000 tokens.";
-  }
-  {
-    assertion =
-      cfg.settings.modelSettings == null
-      || builtins.all (
-        model:
-        model.autoCompactWindow == null
-        || model.autoCompactWindow == "auto"
-        || model.autoCompactWindow >= 100000
-      ) (builtins.attrValues cfg.settings.modelSettings);
-    message = "programs.claude.settings.modelSettings.<model>.autoCompactWindow must be at least 100000 tokens or \"auto\".";
   }
   {
     assertion = cfg.settings.permissions.ask == [ ];

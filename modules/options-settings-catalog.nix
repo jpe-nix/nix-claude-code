@@ -6,6 +6,16 @@
 # caller overrides it.
 # See: https://code.claude.com/docs/en/settings
 { lib, ... }:
+let
+  autoCompactWindowType = lib.types.addCheck lib.types.int (n: n >= 100000);
+  effortLevels = [
+    "low"
+    "medium"
+    "high"
+    "xhigh"
+  ];
+  maxEffortLevels = effortLevels ++ [ "max" ];
+in
 {
   options = {
     autoCompactEnabled = lib.mkOption {
@@ -41,7 +51,9 @@
     };
 
     autoCompactWindow = lib.mkOption {
-      type = lib.types.nullOr (lib.types.either lib.types.int (lib.types.strMatching "[0-9]+"));
+      type = lib.types.nullOr (
+        lib.types.coercedTo (lib.types.strMatching "[0-9]+") lib.toInt autoCompactWindowType
+      );
       default = null;
       example = 500000;
       description = ''
@@ -63,32 +75,17 @@
             freeformType = lib.types.attrs;
             options = {
               effortLevel = lib.mkOption {
-                type = lib.types.nullOr (
-                  lib.types.enum [
-                    "low"
-                    "medium"
-                    "high"
-                    "xhigh"
-                  ]
-                );
+                type = lib.types.nullOr (lib.types.enum effortLevels);
                 default = null;
                 description = "Saved reasoning effort for this model.";
               };
               maxEffortLevel = lib.mkOption {
-                type = lib.types.nullOr (
-                  lib.types.enum [
-                    "low"
-                    "medium"
-                    "high"
-                    "xhigh"
-                    "max"
-                  ]
-                );
+                type = lib.types.nullOr (lib.types.enum maxEffortLevels);
                 default = null;
                 description = "Highest effort level this model may use; `max` sets no cap.";
               };
               autoCompactWindow = lib.mkOption {
-                type = lib.types.nullOr (lib.types.either lib.types.int (lib.types.enum [ "auto" ]));
+                type = lib.types.nullOr (lib.types.either autoCompactWindowType (lib.types.enum [ "auto" ]));
                 default = null;
                 description = "Auto-compact window in tokens for this model, or `auto`.";
               };
@@ -96,6 +93,17 @@
           }
         )
       );
+      apply =
+        modelSettings:
+        if modelSettings == null then
+          null
+        else
+          let
+            filtered = lib.filterAttrs (_: model: model != { }) (
+              lib.mapAttrs (_: model: lib.filterAttrs (_: value: value != null) model) modelSettings
+            );
+          in
+          if filtered == { } then null else filtered;
       default = null;
       example = {
         sonnet.effortLevel = "medium";
@@ -109,15 +117,7 @@
     };
 
     maxEffortLevel = lib.mkOption {
-      type = lib.types.nullOr (
-        lib.types.enum [
-          "low"
-          "medium"
-          "high"
-          "xhigh"
-          "max"
-        ]
-      );
+      type = lib.types.nullOr (lib.types.enum maxEffortLevels);
       default = null;
       description = ''
         Highest effort level any model may use; `max` sets no cap. null =
