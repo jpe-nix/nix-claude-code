@@ -161,6 +161,11 @@ _:
     # `npm run` / `npm test` are NOT installs and are allowed.
     "bundle install"
     "cargo install"
+    "cli-hub install" # these cli-hub commands run what an online list names
+    "cli-hub launch"
+    "cli-hub matrix install"
+    "cli-hub uninstall"
+    "cli-hub update"
     "composer install"
     "composer require"
     "conda install"
