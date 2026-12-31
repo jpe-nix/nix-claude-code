@@ -203,7 +203,7 @@ in
   lists; describe your setup to its classifier with `programs.claude.autoMode` instead.
 - **Add a lib helper**: write a pure function in `lib/`, add a `nix-unit` test in `checks/lib/`.
 
-`.pre-commit-config.yaml` holds the local checks. CI runs `nix flake check` on every PR.
+`.pre-commit-config.yaml` holds the local checks. CI runs `nix flake check`, except when only Markdown changes.
 
 See [docs/adopters.md](docs/adopters.md) for the full integration guide.
 
