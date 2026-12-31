@@ -11,7 +11,8 @@ skill-groups: [core, nix]
    not function parameters.
 3. **Worktrees required**: Start a worktree with `git town hack` before changing files.
    This keeps edits off the default branch.
-4. Follow the [PR rules](https://github.com/jpe-ai-agents/ai-llm-prompts/blob/develop/agentsmd/projects-brief.md).
+4. **No direct commits to `main` or `develop`**: Open a ready PR from a feature branch, never a draft
+   ([PR rules](https://github.com/jpe-ai-agents/ai-llm-prompts/blob/main/auto-ai-agent/instructions/agentsmd/projects-brief.md)).
 5. **Anthropic spec compliance**: Plugin and marketplace formats follow the
    [official spec](https://code.claude.com/docs/en/plugins-reference) verbatim;
    no proprietary extensions.
