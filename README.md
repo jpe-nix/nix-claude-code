@@ -18,7 +18,7 @@ declared in Nix, reproducible across machines, rolled back with one command.
 ## What you get
 
 - **All marketplaces, no fiddling.** Anthropic's official marketplaces (`claude-plugins-official`,
-  `anthropic-agent-skills`) plus 15+ curated community marketplaces, wired up to refresh automatically.
+  `anthropic-agent-skills`) plus a curated set of community marketplaces, wired up to refresh automatically.
 - **Plugins as data.** Every plugin you enable is declared in `programs.claude.enabledPlugins`,
   version-pinned in `flake.lock`, rolled back atomically with `darwin-rebuild --rollback`.
 - **Full-trust auto mode.** Claude Code ships with `defaultMode = "auto"` and **zero** hard-coded
@@ -97,7 +97,7 @@ claude   # ready to go
 
 | Module                   | What it ships                                                       |
 | ------------------------ | ------------------------------------------------------------------- |
-| `homeModules.default`    | All of the below, sane defaults — the 95% answer                    |
+| `homeModules.default`    | Full Claude Code configuration                                      |
 | `homeModules.claude`     | Alias of `default`                                                  |
 | `homeModules.core`       | `settings.json`, auto-mode posture, the `claude-code` binary        |
 | `homeModules.plugins`    | Marketplace + plugin management                                     |
@@ -128,7 +128,7 @@ including the freeform passthrough for keys with no typed option yet.
 
 ```mermaid
 flowchart LR
-    A[17 marketplace inputs<br/>flake.nix] --> B[lib.parseMarketplace]
+    A[Marketplace inputs<br/>flake.nix] --> B[lib.parseMarketplace]
     C[data/permissions/*.nix<br/>Nix-native data] --> D[lib.mkDefaultPermissions]
     D --> P[Codex / Gemini / other<br/>agents without a classifier]
     B --> E[modules/plugins.nix]
@@ -157,8 +157,6 @@ let
 
   perms = inputs.nix-claude-code.lib.mkDefaultPermissions { tool = "codex"; };
   # perms :: { allow; allowMcp; ask; deny; denyExact; denyPatterns; webfetchDomains; }
-  # (`ask` is always empty — see data/permissions/README.md. Claude Code
-  #  itself no longer consumes this; auto mode is its gate.)
 in
   # ... build whatever you need
 ```
@@ -180,7 +178,7 @@ in
 
 | Component    | Supported                                                                                      |
 | ------------ | ---------------------------------------------------------------------------------------------- |
-| Claude Code  | latest stable (auto-tracked from Anthropic upstreams)                                          |
+| Claude Code  | selected through `programs.claude.install`: `nix`, `native` or `brew`                          |
 | nixpkgs      | pinned by `jpe-nix-inputs-pins` (override via `inputs.nix-claude-code.inputs.nixpkgs.follows`) |
 | home-manager | pinned by `jpe-nix-inputs-pins`                                                                |
 | Platforms    | `aarch64-darwin`, `x86_64-darwin`, `aarch64-linux`, `x86_64-linux`                             |
@@ -201,14 +199,11 @@ in
 
 - **Add a marketplace**: append to `flake.nix` inputs and the wiring in `flake/modules.nix`.
 - **Add a statusline theme**: drop a `<name>.nix` file in `modules/statusline/`.
-- **Add a permission rule**: edit `data/permissions/*.nix`. These are the **source of truth** for
-  permission rules across AI agent tools that have no classifier of their own (Codex, Gemini).
-  Claude Code does not consume them — teach the auto-mode classifier instead, via
-  `programs.claude.autoMode`.
+- **Add a permission rule**: edit a file in `data/permissions/`. The default Claude Code modules do not use these
+  lists; describe your setup to its classifier with `programs.claude.autoMode` instead.
 - **Add a lib helper**: write a pure function in `lib/`, add a `nix-unit` test in `checks/lib/`.
 
-Pre-commit hooks run `treefmt`, `deadnix`, `statix`, and YAML/TOML validation. CI runs
-`nix flake check` on every PR.
+`.pre-commit-config.yaml` holds the local checks. CI runs `nix flake check`, except when only Markdown changes.
 
 See [docs/adopters.md](docs/adopters.md) for the full integration guide.
 

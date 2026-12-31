@@ -1,6 +1,5 @@
 _:
-# Per-tool permission overrides. Tools (claude, codex, gemini, copilot)
-# consume `lib.permissions` + their own entry here.
+# Per-tool overrides returned by `lib.mkDefaultPermissions`.
 {
   claude = {
     allow = [ ];

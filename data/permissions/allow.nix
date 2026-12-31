@@ -1,20 +1,12 @@
 _:
 # Auto-approved actions.
 #
-# Source of truth for auto-approved actions (Checkpoint 3 complete: the
-# ai-assistant-instructions/agentsmd/permissions JSON copy has been retired —
-# see dryvist/ai-assistant-instructions#680). Originally vendored from that
-# tree (snapshot: 2026-06-09, source rev 3128b52).
+# Shared commands and MCP tool patterns for permission defaults.
 #
-# Categories mirror the original split: core, network, nix, nodejs, python,
-# rust, security, system, tools (shell command families) and mcp (Anthropic
-# MCP-server tool-name patterns). Entries are sorted within each category
-# to preserve a stable diff against the source JSONs.
+# Categories group shell command families and MCP-server tool-name patterns.
+# Entries are sorted within each category.
 {
-  # Shell commands auto-approved across all categories. Consumers (Claude,
-  # Codex, Gemini, Copilot) wrap these in their tool-specific syntax (e.g.,
-  # Claude's "Bash(<cmd> *)" form) via the per-tool formatters in
-  # `lib.toSettingsJson` / `lib.mkDefaultPermissions`.
+  # Shared commands exposed by `lib.mkDefaultPermissions`.
   commands = [
     # core
     "alias"
@@ -159,6 +151,7 @@ _:
     "nix store verify"
     "nix why-depends"
     "nix-diff"
+    # A tool permission is not a project workflow instruction.
     "nix-env"
     "nix-instantiate"
     "nix-locate"
@@ -316,7 +309,7 @@ _:
     "brew outdated"
     "brew search"
     "bun test"
-    # bunx is the sanctioned ad-hoc package runner (npx/pnpx are denied).
+    # bunx is the sanctioned ad-hoc package runner (npx and pnpx are denied).
     "bunx"
     "check-jsonschema"
     "claude config get"
