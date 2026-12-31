@@ -32,9 +32,11 @@ either surprising or actively unhelpful:
 - `programs.claude.settings.useAutoModeDuringPlan` (`true`): applies auto mode in plan mode.
 - `programs.claude.settings.switchModelsOnFlag` (`true`): switches models after a safety flag instead of asking.
 - `programs.claude.settings.dialogExpiry` (`"5m"`): limits how long forwarded dialogs remain open.
+- `programs.claude.autoUpdatesChannel` (`"latest"`): follows the newest Claude Code release.
 
-`modules/options-subagents.nix` sets the model of subagents, and `modules/settings-assertions.nix` rejects a Fable model
-for them unless you set those options yourself.
+The options in `modules/options-subagents.nix` choose the model of subagents, and `modules/settings-env.nix` renders them
+as environment variables. The check in `modules/settings-assertions.nix` rejects a Fable model for subagents, without an
+exception.
 
 `programs.claude.settings.advisorModel` is opt-in: its default `null` omits the
 setting and disables the advisor. Set it to `"fable"`, `"opus"`, `"sonnet"`,

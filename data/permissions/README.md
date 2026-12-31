@@ -57,3 +57,6 @@ environments and an ad-hoc install changes state that Nix manages. `npx` and
 
 `lib.mkDefaultPermissions` adds per-tool `allow`, `ask`, and `deny` entries to
 the shared lists. It does not remove shared entries.
+
+Never remove an entry here to satisfy one consumer. Trim in that consumer
+instead.

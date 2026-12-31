@@ -178,7 +178,7 @@ in
 
 | Component    | Supported                                                                                      |
 | ------------ | ---------------------------------------------------------------------------------------------- |
-| Claude Code  | selected through `programs.claude.package`                                                     |
+| Claude Code  | selected through `programs.claude.install`: `nix`, `native` or `brew`                          |
 | nixpkgs      | pinned by `jpe-nix-inputs-pins` (override via `inputs.nix-claude-code.inputs.nixpkgs.follows`) |
 | home-manager | pinned by `jpe-nix-inputs-pins`                                                                |
 | Platforms    | `aarch64-darwin`, `x86_64-darwin`, `aarch64-linux`, `x86_64-linux`                             |
@@ -203,7 +203,7 @@ in
   lists; describe your setup to its classifier with `programs.claude.autoMode` instead.
 - **Add a lib helper**: write a pure function in `lib/`, add a `nix-unit` test in `checks/lib/`.
 
-See `.pre-commit-config.yaml` for the local checks.
+`.pre-commit-config.yaml` holds the local checks. CI runs `nix flake check` on every PR.
 
 See [docs/adopters.md](docs/adopters.md) for the full integration guide.
 
