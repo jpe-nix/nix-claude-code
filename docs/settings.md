@@ -28,29 +28,20 @@
 These ship with a non-`null` default because the upstream default is
 either surprising or actively unhelpful:
 
-| Option                                            | Default | Why it's set                                                                        |
-| ------------------------------------------------- | ------- | ----------------------------------------------------------------------------------- |
-| `programs.claude.settings.askUserQuestionTimeout` | `"5m"`  | Real runtime default is `"never"` despite the docs — blocks a session indefinitely. |
-| `programs.claude.settings.useAutoModeDuringPlan`  | `true`  | Runs plan mode through the cheaper/faster auto-mode classifier, not its own gating. |
-| `programs.claude.settings.switchModelsOnFlag`     | `true`  | Switches models automatically after a safety flag instead of pausing to ask.        |
-| `programs.claude.settings.dialogExpiry`           | `"5m"`  | Pins the dialogs forwarded to Remote Control/SDK hosts at the five-minute cap.      |
+- `programs.claude.settings.askUserQuestionTimeout` (`"5m"`): without it an unanswered dialog blocks a session forever.
+- `programs.claude.settings.useAutoModeDuringPlan` (`true`): applies auto mode in plan mode.
+- `programs.claude.settings.switchModelsOnFlag` (`true`): switches models after a safety flag instead of asking.
+- `programs.claude.settings.dialogExpiry` (`"5m"`): limits how long forwarded dialogs remain open.
+- `programs.claude.autoUpdatesChannel` (`"latest"`): follows the newest Claude Code release.
+
+The options in `modules/options-subagents.nix` choose the model of subagents, and `modules/settings-env.nix` renders them
+as environment variables. The check in `modules/settings-assertions.nix` rejects a Fable model for subagents, without an
+exception.
 
 `programs.claude.settings.advisorModel` is opt-in: its default `null` omits the
 setting and disables the advisor. Set it to `"fable"`, `"opus"`, `"sonnet"`,
 or a full model ID to enable the server-side advisor.
 
-Subagents stay off Fable even when the main session runs on it:
-`programs.claude.settings.subagentModel` defaults to `"haiku"`,
-`forceSubagentModel` to `true` (every subagent, teammate, and workflow agent
-runs on that model), and `forkSubagents` to `false` (forks, which inherit the
-main session's model, are off). `modules/settings.nix` renders the three env
-vars and `modules/settings-assertions.nix` rejects a rendered Fable value
-unless you set those options yourself; `env.CLAUDE_CODE_SUBAGENT_MODEL`
-overrides the env var per key (e.g. to a local router model).
-
-`programs.claude.autoUpdatesChannel` (`"latest"`, in
-`modules/options-runtime.nix`) is also non-default-upstream but predates this
-document — see that file for rationale.
 `programs.claude.defaultMode` (`"auto"`, in `modules/core.nix`) has a section
 of its own below.
 
@@ -81,26 +72,22 @@ By default `~/.claude/settings.json` is a writable runtime file, so the activati
 in `modules/scripts/merge-json-settings.sh` deletes `permissions.allow`,
 `.ask`, and `.deny` from the existing file before overlaying the Nix render.
 Without that, jq's index-wise array merge would keep every previously-deployed
-entry alive forever. **This also removes rules you add at runtime through
-`/permissions`** — they are not durable; put a durable rule in Nix.
+entry alive forever. The merge also removes rules added through `/permissions`;
+put durable rules in Nix.
+
+After several blocked actions in a session, auto mode pauses and Claude Code
+[prompts again][fallback]; no setting changes that. Describe your own
+repositories, registries and hosts in `programs.claude.autoMode.environment`, so
+that fewer actions are blocked, and check the result with
+`claude auto-mode config`.
+
+[fallback]: https://code.claude.com/docs/en/permission-modes#when-auto-mode-falls-back
 
 Denials never wait for a human — see [Never wait for a human](never-wait-for-a-human.md).
-
-### The one thing that is not configurable
-
-If the classifier blocks an action **3 times in a row or 20 times total** in a
-session, auto mode pauses and Claude Code resumes prompting.
-[Those thresholds are not configurable][fallback] — no setting in this module
-or in Claude Code removes that fallback. The mitigation is to make blocks rarer
-by describing your infrastructure to the classifier via
-`programs.claude.autoMode.environment`, so it stops treating your own repos,
-registries, and internal hosts as external. Run `claude auto-mode config` to
-confirm your entries took effect.
 
 Human-wait dialogs are capped at five minutes — see [Never wait for a human](never-wait-for-a-human.md).
 
 [auto-mode]: https://code.claude.com/docs/en/permission-modes#eliminate-prompts-with-auto-mode
-[fallback]: https://code.claude.com/docs/en/permission-modes#when-auto-mode-falls-back
 
 ## Curated catalog (opt-in, default `null`)
 
@@ -192,16 +179,10 @@ fallback when it's unset).
 `..` components; an absolute or empty value fails evaluation rather than
 silently misdirecting the activation writes.
 
-Two things this does **not** cover, because upstream's own
-`CLAUDE_CONFIG_DIR` doesn't either:
+These files are managed separately:
 
 - Per-project `.claude/settings.local.json` files next to each repo are
   unaffected.
-- `CLAUDE_CONFIG_DIR` itself is undocumented by Anthropic (see
-  [anthropics/claude-code#3833](https://github.com/anthropics/claude-code/issues/3833)).
-  Its observed (not officially specified) behavior treats `.claude.json` —
-  the separate runtime-mutable global file `modules/claude-json.nix` manages —
-  as a special case: a sibling of the config dir at
-  `$HOME/.claude.json` when `configDir` is left at its default, but nested
-  _inside_ the config dir once `configDir` is customized. This module mirrors
-  that.
+- `modules/claude-json.nix` writes `.claude.json` beside the default config
+  directory and inside the configured directory when `programs.claude.configDir`
+  changes.

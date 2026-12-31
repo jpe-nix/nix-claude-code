@@ -1,32 +1,14 @@
 _:
 # Hard-denied actions and file-path patterns.
 #
-# ADMISSION BAR — a command belongs here only if it is potentially
-# catastrophic: it costs real money, or it permanently destroys something
-# that cannot be rebuilt or restored. Everything that is merely destructive
-# but reversible (undo, re-clone, re-run, restore from git) belongs in
-# allow.nix, not here.
+# Add a command here only if it can cost real money or permanently destroy
+# something that cannot be rebuilt or restored. Reversible destructive work
+# belongs in allow.nix.
 #
-# Deny is the ONLY restrictive tier. There is no `ask` tier — see ask.nix
-# for why a prompt is an outage in an unattended run. That means every
-# entry added here silently becomes an unconditional block, so the bar
-# above is a hard gate, not a guideline.
-#
-# Two categories are policy rather than physics, and are deliberate:
-#
-#   git            — hook-bypass and history-corruption. Denied because the
-#                    guard rails themselves are the target; an agent that can
-#                    disable pre-commit or rewrite core.hooksPath can then do
-#                    anything unobserved. Not reversible in the sense that
-#                    matters: the damage is the missing check.
-#   package-install — language-level package managers. Every environment here
-#                    is defined by Nix (or Homebrew, or bun/bunx); an ad-hoc
-#                    `npm install` / `pip install` mutates state that Nix
-#                    believes it owns and that no rebuild will restore.
-#
-# Originally vendored from ai-assistant-instructions deny/*.json (snapshot:
-# 2026-06-09, source rev 3128b52); re-derived against the bar above in the
-# 2026-07 ask-tier removal.
+# Two categories are policy. `git` protects the checks and the history of a
+# repository: a command that disables a check removes the protection itself.
+# `package-install` keeps environments defined by Nix, Homebrew or bun: an
+# ad-hoc install changes state that no rebuild restores.
 {
   commands = [
     # dangerous — permanent, unrecoverable destruction of storage or system
@@ -138,8 +120,8 @@ _:
     "swaks"
     "/usr/sbin/sendmail"
 
-    # git — hook-bypass and history-corruption. Disabling the check IS the
-    # damage; never route around a blocker by removing the blocker.
+    # git — hook-bypass and history-corruption. Disabling checks removes
+    # safeguards; rewriting history can lose repository state.
     "chmod -x .git/hooks/"
     "git -c core.hooksPath"
     "git cherry-pick --no-verify"
@@ -156,8 +138,7 @@ _:
     "rm .git/hooks"
     "rm .git/hooks/"
 
-    # package-install — environments are Nix-defined (or Homebrew, or
-    # bun/bunx). Ad-hoc installs mutate state Nix believes it owns.
+    # package-install — ad-hoc installs mutate state managed by Nix or Homebrew.
     # `npm run` / `npm test` are NOT installs and are allowed.
     "bundle install"
     "cargo install"
@@ -190,14 +171,8 @@ _:
     "yarn install"
   ];
 
-  # Hard-denied as an EXACT command only — never a prefix. A prefix deny
-  # here would also match every safe subcommand kept in allow.nix (`doppler
-  # secrets get`, `doppler secrets --only-names`), and deny always wins
-  # over allow regardless of specificity, so the exact form is the only
-  # way to block the bare invocation without losing those. Closes the gap
-  # a bare command left unmatched by neither allow nor deny: in
-  # bypassPermissions mode (no human to prompt) an unmatched command just
-  # runs, while a deny rule is enforced in every mode.
+  # An exact deny blocks only the bare invocation. A prefix deny would also
+  # match the safe subcommands kept in allow.nix.
   commandsExact = [
     "doppler secrets"
   ];
