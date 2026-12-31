@@ -1,11 +1,7 @@
 _:
 # Network domains permitted for `WebFetch` and equivalent tool calls.
 #
-# Source of truth (Checkpoint 3 complete: the ai-assistant-instructions JSON
-# copy has been retired — see dryvist/ai-assistant-instructions#680).
-# Originally vendored from that tree's domains/webfetch.json (snapshot:
-# 2026-06-09, source rev 3128b52). Domains are deliberately broad so subdomains
-# resolve (subdomains of `github.com` are covered by listing `github.com`).
+# Domains are broad so their subdomains are included.
 {
   webfetch = [
     "anthropic.com"
