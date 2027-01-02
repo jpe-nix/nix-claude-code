@@ -122,7 +122,6 @@ let
   knownSettingsKeys = [
     "alwaysThinkingEnabled"
     "cleanupPeriodDays"
-    "skillListingBudgetFraction"
     "skillOverrides"
     "permissions"
     "additionalDirectories"
@@ -148,7 +147,7 @@ let
   # Build the settings object materialized into ~/.claude/settings.json.
   settings = {
     "$schema" = cfg.settings.schemaUrl;
-    inherit (cfg.settings) alwaysThinkingEnabled cleanupPeriodDays skillListingBudgetFraction;
+    inherit (cfg.settings) alwaysThinkingEnabled cleanupPeriodDays;
     inherit (cfg)
       autoUpdatesChannel
       teammateMode

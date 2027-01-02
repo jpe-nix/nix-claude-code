@@ -231,7 +231,8 @@ in
         for key in disableAllHooks allowedHttpHookUrls httpHookAllowedEnvVars \
                    disableSkillShellExecution disableBundledSkills claudeMdExcludes \
                    enabledMcpjsonServers disabledMcpjsonServers allowedMcpServers \
-                   deniedMcpServers disableRemoteControl minimumVersion; do
+                   deniedMcpServers disableRemoteControl minimumVersion \
+                   skillListingBudgetFraction; do
           got=$(jq -c --arg k "$key" 'has($k)' "$settings_json")
           [[ "$got" == "false" ]] || {
             echo "$key: expected absent by default, got present" >&2

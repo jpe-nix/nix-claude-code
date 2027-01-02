@@ -57,12 +57,11 @@
 
         # Skill listing budget
         skillListingBudgetFraction = lib.mkOption {
-          type = lib.types.float;
-          default = 0.02;
+          type = lib.types.nullOr lib.types.float;
+          default = null;
           description = ''
             Fraction of the context window reserved for skill descriptions.
-            Upstream default is 0.01 (1%); 0.02 gives more headroom for
-            larger plugin sets.
+            `null` keeps Claude's upstream default, 0.01 (1%).
           '';
         };
 
