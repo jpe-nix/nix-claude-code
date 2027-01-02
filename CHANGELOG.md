@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with a permanent pre-1.0 cadence — see `release-please-config.json`.
 
+## [2.28.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.27.0...v2.28.0) (2027-01-02)
+
+
+### Bug Fixes
+
+* **settings:** use Claude Code's default skill listing budget ([#546](https://github.com/jpe-nix/nix-claude-code/issues/546)) ([8a95b39](https://github.com/jpe-nix/nix-claude-code/commit/8a95b390aaf5e93c2cb2fe27aec4aeb089ed21a7))
+* **settings:** use the upstream default for the skill list budget ([8a95b39](https://github.com/jpe-nix/nix-claude-code/commit/8a95b390aaf5e93c2cb2fe27aec4aeb089ed21a7))
+
 ## [2.27.0](https://github.com/jpe-nix/nix-claude-code/compare/v2.26.0...v2.27.0) (2026-12-31)
 
 
