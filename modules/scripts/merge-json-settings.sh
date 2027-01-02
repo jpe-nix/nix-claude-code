@@ -48,6 +48,7 @@ if [[ -f $TARGET ]] && [[ ! -L $TARGET ]]; then
   # turning it off (settings.advisorModel = null) leaves the runtime file
   # holding whatever the *previous* Nix generation wrote, forever, since
   # the key is invisible to jq's `*` merge once Nix stops declaring it.
+  # skillListingBudgetFraction is omitted when null in the same way.
   #
   # `.env` strips by the same omission mechanism, one level down: Nix
   # rebuilds the whole env map every activation, so a variable DROPPED from
@@ -75,7 +76,7 @@ if [[ -f $TARGET ]] && [[ ! -L $TARGET ]]; then
   #
   # The del() is a no-op on files without those keys (safe for Claude
   # settings.json).
-  STRIP_FILTER='del(.mcpServers, .extraKnownMarketplaces, .enabledPlugins, .permissions.allow, .permissions.ask, .permissions.deny, .advisorModel, .env'
+  STRIP_FILTER='del(.mcpServers, .extraKnownMarketplaces, .enabledPlugins, .permissions.allow, .permissions.ask, .permissions.deny, .advisorModel, .skillListingBudgetFraction, .env'
   if jq -e 'has("hooks")' "$NIX_SETTINGS" >/dev/null 2>&1; then
     STRIP_FILTER="${STRIP_FILTER}, .hooks"
   fi
